@@ -5,7 +5,8 @@ services:
     image: postgres:16
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-fleetwatch}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fleetwatch}
+      # No password: only the backend container can reach this database (its port is not published).
+      POSTGRES_HOST_AUTH_METHOD: trust
       POSTGRES_DB: ${POSTGRES_DB:-fleetwatch}
     volumes:
       - dbdata:/var/lib/postgresql/data
@@ -21,7 +22,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-fleetwatch}:${POSTGRES_PASSWORD:-fleetwatch}@db:5432/${POSTGRES_DB:-fleetwatch}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-fleetwatch}@db:5432/${POSTGRES_DB:-fleetwatch}
       AS_OF_DATE: ${AS_OF_DATE:-2026-12-15}
       CREDIT_PRICE_USD: ${CREDIT_PRICE_USD:-0.01}
       GOVERNANCE_MAILBOX: ${GOVERNANCE_MAILBOX:-ai-governance@kestrelridge.example}

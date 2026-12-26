@@ -10,7 +10,7 @@ from sqlalchemy import create_engine, text
 BACKEND = Path(__file__).resolve().parents[1]
 TEST_DB_URL = os.environ.get(
     "TEST_DATABASE_URL",
-    "postgresql+psycopg://fleetwatch:fleetwatch@localhost:5432/fleetwatch_test",
+    "postgresql+psycopg://fleetwatch@localhost:5432/fleetwatch_test",
 )
 
 

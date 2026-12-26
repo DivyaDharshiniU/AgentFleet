@@ -7,7 +7,7 @@ from decimal import Decimal
 DEFAULT_AS_OF_DATE = "2026-12-15"
 DEFAULT_CREDIT_PRICE_USD = "0.01"
 DEFAULT_GOVERNANCE_MAILBOX = "ai-governance@kestrelridge.example"
-DEFAULT_DATABASE_URL = "postgresql+psycopg://fleetwatch:fleetwatch@localhost:5432/fleetwatch"
+DEFAULT_DATABASE_URL = "postgresql+psycopg://fleetwatch@localhost:5432/fleetwatch"
 
 
 @dataclass(frozen=True)

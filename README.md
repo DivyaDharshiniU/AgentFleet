@@ -20,8 +20,10 @@ Open http://localhost:5173 (UI) or http://localhost:8000/docs (Swagger). The bac
 `POST /api/imports` in Swagger, with the four files in `data/`.
 
 Settings have defaults and can be overridden with environment variables or a `.env` file next to
-`docker-compose.yml`: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `AS_OF_DATE`,
-`CREDIT_PRICE_USD`, `GOVERNANCE_MAILBOX`. The defaults are for local use only.
+`docker-compose.yml`: `POSTGRES_USER`, `POSTGRES_DB`, `AS_OF_DATE`, `CREDIT_PRICE_USD`,
+`GOVERNANCE_MAILBOX`. No password is stored in the repo: the Compose database uses Postgres `trust`
+authentication, which is acceptable because its port is not published and only the backend container can
+reach it. Postgres prints a warning about this at start-up. Do not reuse this setup outside local use.
 
 > Tested on Windows with Docker Desktop 4.103 (WSL 2): all three containers start, the migration runs, and
 > uploading the files in `data/` through the UI proxy gives a summary identical to `results/summary.json`.
@@ -33,7 +35,7 @@ Needs Python 3.12, Node 22 or later and a local PostgreSQL.
 
 ```
 # database (once), in psql as a superuser
-#   CREATE ROLE fleetwatch LOGIN PASSWORD 'fleetwatch' CREATEDB;
+#   CREATE ROLE fleetwatch LOGIN PASSWORD '<choose-your-own>' CREATEDB;
 #   CREATE DATABASE fleetwatch OWNER fleetwatch;
 #   CREATE DATABASE fleetwatch_test OWNER fleetwatch;   -- only needed to run the tests
 
@@ -42,7 +44,8 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate            # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-set DATABASE_URL=postgresql+psycopg://fleetwatch:fleetwatch@localhost:5432/fleetwatch   # Linux/macOS: export
+set PGPASSWORD=<the-password-you-chose>                                  # Linux/macOS: export
+set DATABASE_URL=postgresql+psycopg://fleetwatch@localhost:5432/fleetwatch  # Linux/macOS: export
 alembic upgrade head
 uvicorn app.main:app --port 8000
 
@@ -52,7 +55,8 @@ npm install
 npm run dev                       # http://localhost:5173, proxies /api to :8000
 ```
 
-The default `DATABASE_URL` already points at `fleetwatch:fleetwatch@localhost:5432/fleetwatch`.
+The default `DATABASE_URL` is `postgresql+psycopg://fleetwatch@localhost:5432/fleetwatch`, with no password.
+The driver reads the password from the `PGPASSWORD` environment variable, so nothing secret is committed.
 
 ## Tests
 
@@ -62,7 +66,7 @@ cd frontend && npm test
 ```
 
 Backend tests use `TEST_DATABASE_URL` (default
-`postgresql+psycopg://fleetwatch:fleetwatch@localhost:5432/fleetwatch_test`). **The test database is wiped
+`postgresql+psycopg://fleetwatch@localhost:5432/fleetwatch_test`, password from `PGPASSWORD`). **The test database is wiped
 on every run**, so never point it at data you want to keep. If no database is reachable the database tests
 are skipped and the rule tests still run. CI (`.github/workflows/ci.yml`) runs both suites against a
 Postgres service, then builds the front end.
