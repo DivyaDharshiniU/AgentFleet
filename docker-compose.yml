@@ -1,0 +1,42 @@
+# One command: docker compose up --build
+# Every value has a default for local use. Override them with environment variables or a .env file.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fleetwatch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fleetwatch}
+      POSTGRES_DB: ${POSTGRES_DB:-fleetwatch}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-fleetwatch}:${POSTGRES_PASSWORD:-fleetwatch}@db:5432/${POSTGRES_DB:-fleetwatch}
+      AS_OF_DATE: ${AS_OF_DATE:-2026-12-15}
+      CREDIT_PRICE_USD: ${CREDIT_PRICE_USD:-0.01}
+      GOVERNANCE_MAILBOX: ${GOVERNANCE_MAILBOX:-ai-governance@kestrelridge.example}
+      CORS_ORIGINS: http://localhost:5173
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    environment:
+      VITE_API_PROXY: http://backend:8000
+    ports:
+      - "5173:5173"
+
+volumes:
+  dbdata:
