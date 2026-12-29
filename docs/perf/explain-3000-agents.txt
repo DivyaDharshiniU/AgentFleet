@@ -1,0 +1,1799 @@
+=== summary  (statement 1)
+SELECT import_runs.id, import_runs.imported_at, import_runs.as_of_date, import_runs.rows_in_file, import_runs.duplicate_rows_removed, import_runs.agents_in_register, import_runs.exemption_unknown_agent, import_runs.exemption_expired, import_runs.valid_exemptions, import_runs.issue_counts FROM import_runs ORDER BY import_runs.id DESC LIMIT %(param_1)s::INTEGER
+parameters: {'param_1': 1}
+
+Limit  (cost=0.14..0.74 rows=1 width=576) (actual time=0.012..0.013 rows=1 loops=1)
+  Buffers: shared hit=2
+  ->  Index Scan Backward using import_runs_pkey on import_runs  (cost=0.14..13.47 rows=22 width=576) (actual time=0.011..0.011 rows=1 loops=1)
+        Buffers: shared hit=2
+Planning Time: 0.074 ms
+Execution Time: 0.021 ms
+
+=== summary  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank FROM agents
+parameters: {}
+
+Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.007..0.257 rows=3000 loops=1)
+  Buffers: shared hit=226
+Planning Time: 0.184 ms
+Execution Time: 0.365 ms
+
+=== register.default  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.242..0.243 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.023..0.147 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.095 ms
+Execution Time: 0.258 ms
+
+=== register.default  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.agent_id ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=0.28..418.52 rows=25 width=593) (actual time=0.034..0.164 rows=25 loops=1)
+  Buffers: shared hit=140
+  ->  Index Scan using agents_pkey on agents  (cost=0.28..50189.54 rows=3000 width=593) (actual time=0.033..0.162 rows=25 loops=1)
+        Buffers: shared hit=140
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=55
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=55
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=59
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=59
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=59
+Planning Time: 0.137 ms
+Execution Time: 0.188 ms
+
+=== register.filter.stage  (statement 1)
+SELECT count(*) AS count_1 FROM agents WHERE agents.stage = %(stage_1)s::VARCHAR
+parameters: {'stage_1': 'Retire'}
+
+Aggregate  (cost=15.88..15.89 rows=1 width=8) (actual time=0.061..0.062 rows=1 loops=1)
+  Buffers: shared hit=3
+  ->  Index Only Scan using ix_agents_stage on agents  (cost=0.28..14.43 rows=580 width=0) (actual time=0.015..0.039 rows=580 loops=1)
+        Index Cond: (stage = 'Retire'::text)
+        Heap Fetches: 0
+        Buffers: shared hit=3
+Planning Time: 0.060 ms
+Execution Time: 0.071 ms
+
+=== register.filter.stage  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents WHERE agents.stage = %(stage_1)s::VARCHAR ORDER BY agents.agent_id ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'stage_1': 'Retire', 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=0.28..430.82 rows=25 width=593) (actual time=0.030..0.191 rows=25 loops=1)
+  Buffers: shared hit=253
+  ->  Index Scan using agents_pkey on agents  (cost=0.28..9988.74 rows=580 width=593) (actual time=0.030..0.190 rows=25 loops=1)
+        Filter: (stage = 'Retire'::text)
+        Rows Removed by Filter: 100
+        Buffers: shared hit=253
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=58
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=58
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=71
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=71
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=71
+Planning Time: 0.115 ms
+Execution Time: 0.221 ms
+
+=== register.filter.band  (statement 1)
+SELECT count(*) AS count_1 FROM agents WHERE agents.risk_band = %(risk_band_1)s::VARCHAR
+parameters: {'risk_band_1': 'High'}
+
+Aggregate  (cost=25.48..25.49 rows=1 width=8) (actual time=0.077..0.077 rows=1 loops=1)
+  Buffers: shared hit=3
+  ->  Index Only Scan using ix_agents_risk_band on agents  (cost=0.28..23.33 rows=860 width=0) (actual time=0.017..0.048 rows=860 loops=1)
+        Index Cond: (risk_band = 'High'::text)
+        Heap Fetches: 0
+        Buffers: shared hit=3
+Planning Time: 0.058 ms
+Execution Time: 0.086 ms
+
+=== register.filter.band  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents WHERE agents.risk_band = %(risk_band_1)s::VARCHAR ORDER BY agents.agent_id ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'risk_band_1': 'High', 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=0.28..425.88 rows=25 width=593) (actual time=0.084..0.320 rows=25 loops=1)
+  Buffers: shared hit=241
+  ->  Index Scan using agents_pkey on agents  (cost=0.28..14640.94 rows=860 width=593) (actual time=0.084..0.317 rows=25 loops=1)
+        Filter: (risk_band = 'High'::text)
+        Rows Removed by Filter: 82
+        Buffers: shared hit=241
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.004..0.004 rows=1 loops=25)
+                Buffers: shared hit=60
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.003..0.003 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=60
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.004..0.004 rows=0 loops=25)
+                Buffers: shared hit=74
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.004..0.004 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: top-N heapsort  Memory: 25kB
+                      Buffers: shared hit=74
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.003..0.003 rows=1 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=74
+Planning Time: 0.231 ms
+Execution Time: 0.365 ms
+
+=== register.filter.owner_status  (statement 1)
+SELECT count(*) AS count_1 FROM agents WHERE agents.owner_status = %(owner_status_1)s::VARCHAR
+parameters: {'owner_status_1': 'Terminated'}
+
+Aggregate  (cost=7.48..7.49 rows=1 width=8) (actual time=0.029..0.029 rows=1 loops=1)
+  Buffers: shared hit=3
+  ->  Index Only Scan using ix_agents_owner_status on agents  (cost=0.28..7.08 rows=160 width=0) (actual time=0.014..0.021 rows=160 loops=1)
+        Index Cond: (owner_status = 'Terminated'::text)
+        Heap Fetches: 0
+        Buffers: shared hit=3
+Planning Time: 0.068 ms
+Execution Time: 0.044 ms
+
+=== register.filter.owner_status  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents WHERE agents.owner_status = %(owner_status_1)s::VARCHAR ORDER BY agents.agent_id ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'owner_status_1': 'Terminated', 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=0.28..470.62 rows=25 width=593) (actual time=0.031..0.260 rows=25 loops=1)
+  Buffers: shared hit=563
+  ->  Index Scan using agents_pkey on agents  (cost=0.28..3010.44 rows=160 width=593) (actual time=0.031..0.258 rows=25 loops=1)
+        Filter: (owner_status = 'Terminated'::text)
+        Rows Removed by Filter: 408
+        Buffers: shared hit=563
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=75
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=1 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=75
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=65
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.002..0.003 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=65
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=65
+Planning Time: 0.119 ms
+Execution Time: 0.284 ms
+
+=== register.filter.environment  (statement 1)
+SELECT count(*) AS count_1 FROM agents WHERE agents.environment = %(environment_1)s::VARCHAR
+parameters: {'environment_1': 'Production'}
+
+Aggregate  (cost=47.88..47.89 rows=1 width=8) (actual time=0.140..0.140 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..43.43 rows=1780 width=0) (actual time=0.015..0.083 rows=1780 loops=1)
+        Index Cond: (environment = 'Production'::text)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.058 ms
+Execution Time: 0.150 ms
+
+=== register.filter.environment  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents WHERE agents.environment = %(environment_1)s::VARCHAR ORDER BY agents.agent_id ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'environment_1': 'Production', 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=0.28..420.60 rows=25 width=593) (actual time=0.025..0.155 rows=25 loops=1)
+  Buffers: shared hit=154
+  ->  Index Scan using agents_pkey on agents  (cost=0.28..29926.74 rows=1780 width=593) (actual time=0.025..0.153 rows=25 loops=1)
+        Filter: (environment = 'Production'::text)
+        Rows Removed by Filter: 13
+        Buffers: shared hit=154
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=56
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=56
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                Buffers: shared hit=59
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=59
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=59
+Planning Time: 0.111 ms
+Execution Time: 0.179 ms
+
+=== register.filter.combined  (statement 1)
+SELECT count(*) AS count_1 FROM agents WHERE agents.stage = %(stage_1)s::VARCHAR AND agents.risk_band = %(risk_band_1)s::VARCHAR AND agents.owner_status = %(owner_status_1)s::VARCHAR AND agents.environment = %(environment_1)s::VARCHAR
+parameters: {'stage_1': 'Retire', 'risk_band_1': 'High', 'owner_status_1': 'Unknown', 'environment_1': 'Production'}
+
+Aggregate  (cost=60.23..60.24 rows=1 width=8) (actual time=0.102..0.103 rows=1 loops=1)
+  Buffers: shared hit=22
+  ->  Bitmap Heap Scan on agents  (cost=29.42..60.21 rows=6 width=0) (actual time=0.082..0.099 rows=10 loops=1)
+        Recheck Cond: ((owner_status = 'Unknown'::text) AND (stage = 'Retire'::text) AND (risk_band = 'High'::text))
+        Filter: (environment = 'Production'::text)
+        Rows Removed by Filter: 10
+        Heap Blocks: exact=16
+        Buffers: shared hit=22
+        ->  BitmapAnd  (cost=29.42..29.42 rows=9 width=0) (actual time=0.076..0.076 rows=0 loops=1)
+              Buffers: shared hit=6
+              ->  Bitmap Index Scan on ix_agents_owner_status  (cost=0.00..5.56 rows=170 width=0) (actual time=0.024..0.024 rows=170 loops=1)
+                    Index Cond: (owner_status = 'Unknown'::text)
+                    Buffers: shared hit=2
+              ->  Bitmap Index Scan on ix_agents_stage  (cost=0.00..8.63 rows=580 width=0) (actual time=0.022..0.022 rows=580 loops=1)
+                    Index Cond: (stage = 'Retire'::text)
+                    Buffers: shared hit=2
+              ->  Bitmap Index Scan on ix_agents_risk_band  (cost=0.00..14.73 rows=860 width=0) (actual time=0.021..0.021 rows=860 loops=1)
+                    Index Cond: (risk_band = 'High'::text)
+                    Buffers: shared hit=2
+Planning Time: 0.114 ms
+Execution Time: 0.140 ms
+
+=== register.filter.combined  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents WHERE agents.stage = %(stage_1)s::VARCHAR AND agents.risk_band = %(risk_band_1)s::VARCHAR AND agents.owner_status = %(owner_status_1)s::VARCHAR AND agents.environment = %(environment_1)s::VARCHAR ORDER BY agents.agent_id ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'stage_1': 'Retire', 'risk_band_1': 'High', 'owner_status_1': 'Unknown', 'environment_1': 'Production', 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=60.29..160.05 rows=6 width=593) (actual time=0.093..0.153 rows=10 loops=1)
+  Buffers: shared hit=76
+  ->  Result  (cost=60.29..160.05 rows=6 width=593) (actual time=0.092..0.151 rows=10 loops=1)
+        Buffers: shared hit=76
+        ->  Sort  (cost=60.29..60.30 rows=6 width=553) (actual time=0.072..0.073 rows=10 loops=1)
+              Sort Key: agents.agent_id
+              Sort Method: quicksort  Memory: 35kB
+              Buffers: shared hit=22
+              ->  Bitmap Heap Scan on agents  (cost=29.42..60.21 rows=6 width=553) (actual time=0.056..0.065 rows=10 loops=1)
+                    Recheck Cond: ((owner_status = 'Unknown'::text) AND (stage = 'Retire'::text) AND (risk_band = 'High'::text))
+                    Filter: (environment = 'Production'::text)
+                    Rows Removed by Filter: 10
+                    Heap Blocks: exact=16
+                    Buffers: shared hit=22
+                    ->  BitmapAnd  (cost=29.42..29.42 rows=9 width=0) (actual time=0.052..0.053 rows=0 loops=1)
+                          Buffers: shared hit=6
+                          ->  Bitmap Index Scan on ix_agents_owner_status  (cost=0.00..5.56 rows=170 width=0) (actual time=0.013..0.013 rows=170 loops=1)
+                                Index Cond: (owner_status = 'Unknown'::text)
+                                Buffers: shared hit=2
+                          ->  Bitmap Index Scan on ix_agents_stage  (cost=0.00..8.63 rows=580 width=0) (actual time=0.017..0.017 rows=580 loops=1)
+                                Index Cond: (stage = 'Retire'::text)
+                                Buffers: shared hit=2
+                          ->  Bitmap Index Scan on ix_agents_risk_band  (cost=0.00..14.73 rows=860 width=0) (actual time=0.017..0.017 rows=860 loops=1)
+                                Index Cond: (risk_band = 'High'::text)
+                                Buffers: shared hit=2
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.003..0.003 rows=1 loops=10)
+                Buffers: shared hit=30
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.003..0.003 rows=1 loops=10)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=30
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.004..0.004 rows=0 loops=10)
+                Buffers: shared hit=24
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=10)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=24
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=10)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=24
+Planning Time: 0.176 ms
+Execution Time: 0.207 ms
+
+=== register.search.id  (statement 1)
+SELECT count(*) AS count_1 FROM agents WHERE agents.agent_id ILIKE %(agent_id_1)s::VARCHAR ESCAPE '\' OR agents.agent_name ILIKE %(agent_name_1)s::VARCHAR ESCAPE '\' OR agents.owner_email ILIKE %(owner_email_1)s::VARCHAR ESCAPE '\' OR agents.description ILIKE %(description_1)s::VARCHAR ESCAPE '\'
+parameters: {'agent_id_1': '%AGT-0071%', 'agent_name_1': '%AGT-0071%', 'owner_email_1': '%AGT-0071%', 'description_1': '%AGT-0071%'}
+
+Aggregate  (cost=286.00..286.01 rows=1 width=8) (actual time=23.344..23.345 rows=1 loops=1)
+  Buffers: shared hit=226
+  ->  Seq Scan on agents  (cost=0.00..286.00 rows=1 width=0) (actual time=0.756..23.336 rows=1 loops=1)
+        Filter: ((agent_id ~~* '%AGT-0071%'::text) OR (agent_name ~~* '%AGT-0071%'::text) OR (owner_email ~~* '%AGT-0071%'::text) OR (description ~~* '%AGT-0071%'::text))
+        Rows Removed by Filter: 2999
+        Buffers: shared hit=226
+Planning Time: 0.396 ms
+Execution Time: 23.372 ms
+
+=== register.search.id  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents WHERE agents.agent_id ILIKE %(agent_id_1)s::VARCHAR ESCAPE '\' OR agents.agent_name ILIKE %(agent_name_1)s::VARCHAR ESCAPE '\' OR agents.owner_email ILIKE %(owner_email_1)s::VARCHAR ESCAPE '\' OR agents.description ILIKE %(description_1)s::VARCHAR ESCAPE '\' ORDER BY agents.agent_id ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'agent_id_1': '%AGT-0071%', 'agent_name_1': '%AGT-0071%', 'owner_email_1': '%AGT-0071%', 'description_1': '%AGT-0071%', 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=286.01..302.64 rows=1 width=593) (actual time=23.247..23.251 rows=1 loops=1)
+  Buffers: shared hit=234
+  ->  Result  (cost=286.01..302.64 rows=1 width=593) (actual time=23.246..23.249 rows=1 loops=1)
+        Buffers: shared hit=234
+        ->  Sort  (cost=286.01..286.01 rows=1 width=553) (actual time=23.111..23.112 rows=1 loops=1)
+              Sort Key: agents.agent_id
+              Sort Method: quicksort  Memory: 26kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..286.00 rows=1 width=553) (actual time=0.724..23.104 rows=1 loops=1)
+                    Filter: ((agent_id ~~* '%AGT-0071%'::text) OR (agent_name ~~* '%AGT-0071%'::text) OR (owner_email ~~* '%AGT-0071%'::text) OR (description ~~* '%AGT-0071%'::text))
+                    Rows Removed by Filter: 2999
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.059..0.060 rows=1 loops=1)
+                Buffers: shared hit=3
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.047..0.049 rows=2 loops=1)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=3
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.051..0.051 rows=1 loops=1)
+                Buffers: shared hit=5
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.050..0.050 rows=1 loops=1)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=5
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.033..0.037 rows=1 loops=1)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=5
+Planning Time: 0.473 ms
+Execution Time: 23.300 ms
+
+=== register.search.email  (statement 1)
+SELECT count(*) AS count_1 FROM agents WHERE agents.agent_id ILIKE %(agent_id_1)s::VARCHAR ESCAPE '\' OR agents.agent_name ILIKE %(agent_name_1)s::VARCHAR ESCAPE '\' OR agents.owner_email ILIKE %(owner_email_1)s::VARCHAR ESCAPE '\' OR agents.description ILIKE %(description_1)s::VARCHAR ESCAPE '\'
+parameters: {'agent_id_1': '%ishaan%', 'agent_name_1': '%ishaan%', 'owner_email_1': '%ishaan%', 'description_1': '%ishaan%'}
+
+Aggregate  (cost=286.19..286.20 rows=1 width=8) (actual time=6.481..6.481 rows=1 loops=1)
+  Buffers: shared hit=226
+  ->  Seq Scan on agents  (cost=0.00..286.00 rows=78 width=0) (actual time=0.120..6.472 rows=90 loops=1)
+        Filter: ((agent_id ~~* '%ishaan%'::text) OR (agent_name ~~* '%ishaan%'::text) OR (owner_email ~~* '%ishaan%'::text) OR (description ~~* '%ishaan%'::text))
+        Rows Removed by Filter: 2910
+        Buffers: shared hit=226
+Planning Time: 0.347 ms
+Execution Time: 6.497 ms
+
+=== register.search.email  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents WHERE agents.agent_id ILIKE %(agent_id_1)s::VARCHAR ESCAPE '\' OR agents.agent_name ILIKE %(agent_name_1)s::VARCHAR ESCAPE '\' OR agents.owner_email ILIKE %(owner_email_1)s::VARCHAR ESCAPE '\' OR agents.description ILIKE %(description_1)s::VARCHAR ESCAPE '\' ORDER BY agents.agent_id ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'agent_id_1': '%ishaan%', 'agent_name_1': '%ishaan%', 'owner_email_1': '%ishaan%', 'description_1': '%ishaan%', 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=0.28..535.61 rows=25 width=593) (actual time=0.254..2.222 rows=25 loops=1)
+  Buffers: shared hit=935
+  ->  Index Scan using agents_pkey on agents  (cost=0.28..1670.51 rows=78 width=593) (actual time=0.253..2.220 rows=25 loops=1)
+        Filter: ((agent_id ~~* '%ishaan%'::text) OR (agent_name ~~* '%ishaan%'::text) OR (owner_email ~~* '%ishaan%'::text) OR (description ~~* '%ishaan%'::text))
+        Rows Removed by Filter: 818
+        Buffers: shared hit=935
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.003..0.003 rows=1 loops=25)
+                Buffers: shared hit=56
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=56
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.005..0.005 rows=0 loops=25)
+                Buffers: shared hit=58
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.004..0.004 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=58
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=58
+Planning Time: 0.419 ms
+Execution Time: 2.255 ms
+
+=== register.search.common_word  (statement 1)
+SELECT count(*) AS count_1 FROM agents WHERE agents.agent_id ILIKE %(agent_id_1)s::VARCHAR ESCAPE '\' OR agents.agent_name ILIKE %(agent_name_1)s::VARCHAR ESCAPE '\' OR agents.owner_email ILIKE %(owner_email_1)s::VARCHAR ESCAPE '\' OR agents.description ILIKE %(description_1)s::VARCHAR ESCAPE '\'
+parameters: {'agent_id_1': '%staff%', 'agent_name_1': '%staff%', 'owner_email_1': '%staff%', 'description_1': '%staff%'}
+
+Aggregate  (cost=292.62..292.63 rows=1 width=8) (actual time=21.727..21.729 rows=1 loops=1)
+  Buffers: shared hit=226
+  ->  Seq Scan on agents  (cost=0.00..286.00 rows=2650 width=0) (actual time=0.009..21.426 rows=2650 loops=1)
+        Filter: ((agent_id ~~* '%staff%'::text) OR (agent_name ~~* '%staff%'::text) OR (owner_email ~~* '%staff%'::text) OR (description ~~* '%staff%'::text))
+        Rows Removed by Filter: 350
+        Buffers: shared hit=226
+Planning Time: 0.316 ms
+Execution Time: 21.751 ms
+
+=== register.search.common_word  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents WHERE agents.agent_id ILIKE %(agent_id_1)s::VARCHAR ESCAPE '\' OR agents.agent_name ILIKE %(agent_name_1)s::VARCHAR ESCAPE '\' OR agents.owner_email ILIKE %(owner_email_1)s::VARCHAR ESCAPE '\' OR agents.description ILIKE %(description_1)s::VARCHAR ESCAPE '\' ORDER BY agents.agent_id ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'agent_id_1': '%staff%', 'agent_name_1': '%staff%', 'owner_email_1': '%staff%', 'description_1': '%staff%', 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=0.28..419.19 rows=25 width=593) (actual time=0.039..0.230 rows=25 loops=1)
+  Buffers: shared hit=141
+  ->  Index Scan using agents_pkey on agents  (cost=0.28..44404.29 rows=2650 width=593) (actual time=0.038..0.228 rows=25 loops=1)
+        Filter: ((agent_id ~~* '%staff%'::text) OR (agent_name ~~* '%staff%'::text) OR (owner_email ~~* '%staff%'::text) OR (description ~~* '%staff%'::text))
+        Rows Removed by Filter: 2
+        Buffers: shared hit=141
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=54
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=54
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=59
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=59
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=59
+Planning Time: 0.450 ms
+Execution Time: 0.262 ms
+
+=== register.search.no_match  (statement 1)
+SELECT count(*) AS count_1 FROM agents WHERE agents.agent_id ILIKE %(agent_id_1)s::VARCHAR ESCAPE '\' OR agents.agent_name ILIKE %(agent_name_1)s::VARCHAR ESCAPE '\' OR agents.owner_email ILIKE %(owner_email_1)s::VARCHAR ESCAPE '\' OR agents.description ILIKE %(description_1)s::VARCHAR ESCAPE '\'
+parameters: {'agent_id_1': '%zzzzzz%', 'agent_name_1': '%zzzzzz%', 'owner_email_1': '%zzzzzz%', 'description_1': '%zzzzzz%'}
+
+Aggregate  (cost=286.00..286.01 rows=1 width=8) (actual time=6.335..6.336 rows=1 loops=1)
+  Buffers: shared hit=226
+  ->  Seq Scan on agents  (cost=0.00..286.00 rows=1 width=0) (actual time=6.333..6.333 rows=0 loops=1)
+        Filter: ((agent_id ~~* '%zzzzzz%'::text) OR (agent_name ~~* '%zzzzzz%'::text) OR (owner_email ~~* '%zzzzzz%'::text) OR (description ~~* '%zzzzzz%'::text))
+        Rows Removed by Filter: 3000
+        Buffers: shared hit=226
+Planning Time: 0.343 ms
+Execution Time: 6.350 ms
+
+=== register.search.no_match  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents WHERE agents.agent_id ILIKE %(agent_id_1)s::VARCHAR ESCAPE '\' OR agents.agent_name ILIKE %(agent_name_1)s::VARCHAR ESCAPE '\' OR agents.owner_email ILIKE %(owner_email_1)s::VARCHAR ESCAPE '\' OR agents.description ILIKE %(description_1)s::VARCHAR ESCAPE '\' ORDER BY agents.agent_id ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'agent_id_1': '%zzzzzz%', 'agent_name_1': '%zzzzzz%', 'owner_email_1': '%zzzzzz%', 'description_1': '%zzzzzz%', 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=286.01..302.64 rows=1 width=593) (actual time=9.920..9.922 rows=0 loops=1)
+  Buffers: shared hit=226
+  ->  Result  (cost=286.01..302.64 rows=1 width=593) (actual time=9.919..9.921 rows=0 loops=1)
+        Buffers: shared hit=226
+        ->  Sort  (cost=286.01..286.01 rows=1 width=553) (actual time=9.918..9.919 rows=0 loops=1)
+              Sort Key: agents.agent_id
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..286.00 rows=1 width=553) (actual time=9.913..9.913 rows=0 loops=1)
+                    Filter: ((agent_id ~~* '%zzzzzz%'::text) OR (agent_name ~~* '%zzzzzz%'::text) OR (owner_email ~~* '%zzzzzz%'::text) OR (description ~~* '%zzzzzz%'::text))
+                    Rows Removed by Filter: 3000
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (never executed)
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (never executed)
+                      Index Cond: (agent_id = agents.agent_id)
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (never executed)
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (never executed)
+                      Sort Key: decisions.id DESC
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (never executed)
+                            Index Cond: (agent_id = agents.agent_id)
+Planning Time: 0.426 ms
+Execution Time: 9.967 ms
+
+=== register.sort.agent_id.asc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.210..0.211 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.012..0.120 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.064 ms
+Execution Time: 0.221 ms
+
+=== register.sort.agent_id.asc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.agent_id ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=0.28..418.52 rows=25 width=593) (actual time=0.032..0.161 rows=25 loops=1)
+  Buffers: shared hit=140
+  ->  Index Scan using agents_pkey on agents  (cost=0.28..50189.54 rows=3000 width=593) (actual time=0.031..0.159 rows=25 loops=1)
+        Buffers: shared hit=140
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=55
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=55
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=59
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=59
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=59
+Planning Time: 0.113 ms
+Execution Time: 0.185 ms
+
+=== register.sort.agent_id.desc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.794..0.794 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.031..0.473 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.142 ms
+Execution Time: 0.823 ms
+
+=== register.sort.agent_id.desc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.agent_id DESC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=1.999..2.491 rows=25 loops=1)
+  Buffers: shared hit=343
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=1.998..2.486 rows=25 loops=1)
+        Buffers: shared hit=343
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=1.921..1.924 rows=25 loops=1)
+              Sort Key: agents.agent_id DESC NULLS LAST
+              Sort Method: top-N heapsort  Memory: 59kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.004..0.224 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.009..0.009 rows=1 loops=25)
+                Buffers: shared hit=58
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.007..0.007 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=58
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.011..0.011 rows=0 loops=25)
+                Buffers: shared hit=59
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.010..0.010 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=59
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.007..0.008 rows=1 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=59
+Planning Time: 0.148 ms
+Execution Time: 2.533 ms
+
+=== register.sort.agent_name.asc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.213..0.213 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.012..0.121 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.065 ms
+Execution Time: 0.223 ms
+
+=== register.sort.agent_name.asc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.agent_name ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=1.054..1.194 rows=25 loops=1)
+  Buffers: shared hit=348
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=1.053..1.192 rows=25 loops=1)
+        Buffers: shared hit=348
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=1.031..1.032 rows=25 loops=1)
+              Sort Key: agents.agent_name, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 58kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.004..0.193 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=60
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=60
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=62
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=62
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=62
+Planning Time: 0.122 ms
+Execution Time: 1.241 ms
+
+=== register.sort.agent_name.desc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.341..0.342 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.025..0.212 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.132 ms
+Execution Time: 0.367 ms
+
+=== register.sort.agent_name.desc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.agent_name DESC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=2.791..3.304 rows=25 loops=1)
+  Buffers: shared hit=335
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=2.790..3.299 rows=25 loops=1)
+        Buffers: shared hit=335
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=2.711..2.716 rows=25 loops=1)
+              Sort Key: agents.agent_name DESC NULLS LAST, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 62kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.009..0.496 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.008..0.008 rows=1 loops=25)
+                Buffers: shared hit=50
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.007..0.007 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=50
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.012..0.012 rows=0 loops=25)
+                Buffers: shared hit=59
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.011..0.011 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=59
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.008..0.009 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=59
+Planning Time: 0.228 ms
+Execution Time: 3.409 ms
+
+=== register.sort.owner_email.asc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.418..0.419 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.018..0.251 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.092 ms
+Execution Time: 0.439 ms
+
+=== register.sort.owner_email.asc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.owner_email ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=2.594..3.050 rows=25 loops=1)
+  Buffers: shared hit=344
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=2.593..3.044 rows=25 loops=1)
+        Buffers: shared hit=344
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=2.522..2.525 rows=25 loops=1)
+              Sort Key: agents.owner_email, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 62kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.010..0.459 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.007..0.007 rows=1 loops=25)
+                Buffers: shared hit=60
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.006..0.006 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=60
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.011..0.011 rows=0 loops=25)
+                Buffers: shared hit=58
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.010..0.010 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=58
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.008..0.008 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=58
+Planning Time: 0.269 ms
+Execution Time: 3.168 ms
+
+=== register.sort.owner_email.desc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.321..0.321 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.025..0.188 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.161 ms
+Execution Time: 0.347 ms
+
+=== register.sort.owner_email.desc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.owner_email DESC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=1.423..1.876 rows=25 loops=1)
+  Buffers: shared hit=344
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=1.422..1.871 rows=25 loops=1)
+        Buffers: shared hit=344
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=1.315..1.320 rows=25 loops=1)
+              Sort Key: agents.owner_email DESC NULLS LAST, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 67kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.007..0.234 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.008..0.008 rows=1 loops=25)
+                Buffers: shared hit=58
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.007..0.007 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=58
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.012..0.012 rows=0 loops=25)
+                Buffers: shared hit=60
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.011..0.011 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=60
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.009..0.009 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=60
+Planning Time: 0.179 ms
+Execution Time: 1.979 ms
+
+=== register.sort.environment.asc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.451..0.451 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.025..0.271 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.123 ms
+Execution Time: 0.476 ms
+
+=== register.sort.environment.asc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.environment ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=308.72..729.79 rows=25 width=593) (actual time=0.761..0.893 rows=25 loops=1)
+  Buffers: shared hit=351
+  ->  Result  (cost=308.72..50838.15 rows=3000 width=593) (actual time=0.760..0.891 rows=25 loops=1)
+        Buffers: shared hit=351
+        ->  Incremental Sort  (cost=308.72..963.15 rows=3000 width=553) (actual time=0.732..0.733 rows=25 loops=1)
+              Sort Key: agents.environment, agents.agent_id
+              Presorted Key: agents.environment
+              Full-sort Groups: 1  Sort Method: top-N heapsort  Average Memory: 66kB  Peak Memory: 66kB
+              Pre-sorted Groups: 1  Sort Method: top-N heapsort  Average Memory: 52kB  Peak Memory: 52kB
+              Buffers: shared hit=227
+              ->  Index Scan using ix_agents_environment on agents  (cost=0.28..840.93 rows=3000 width=553) (actual time=0.017..0.280 rows=831 loops=1)
+                    Buffers: shared hit=227
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=56
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=56
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=68
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=68
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=68
+Planning Time: 0.207 ms
+Execution Time: 0.954 ms
+
+=== register.sort.environment.desc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.263..0.264 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.015..0.150 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.097 ms
+Execution Time: 0.280 ms
+
+=== register.sort.environment.desc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.environment DESC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=0.782..0.905 rows=25 loops=1)
+  Buffers: shared hit=359
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=0.781..0.903 rows=25 loops=1)
+        Buffers: shared hit=359
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=0.762..0.763 rows=25 loops=1)
+              Sort Key: agents.environment DESC NULLS LAST, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 60kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.005..0.181 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=59
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=59
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=74
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=74
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=74
+Planning Time: 0.143 ms
+Execution Time: 0.951 ms
+
+=== register.sort.owner_status.asc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.214..0.214 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.013..0.123 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.091 ms
+Execution Time: 0.228 ms
+
+=== register.sort.owner_status.asc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.owner_status ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=206.78..626.16 rows=25 width=593) (actual time=1.222..1.365 rows=25 loops=1)
+  Buffers: shared hit=340
+  ->  Result  (cost=206.78..50532.34 rows=3000 width=593) (actual time=1.222..1.364 rows=25 loops=1)
+        Buffers: shared hit=340
+        ->  Incremental Sort  (cost=206.78..657.34 rows=3000 width=553) (actual time=1.201..1.203 rows=25 loops=1)
+              Sort Key: agents.owner_status, agents.agent_id
+              Presorted Key: agents.owner_status
+              Full-sort Groups: 1  Sort Method: top-N heapsort  Average Memory: 61kB  Peak Memory: 61kB
+              Pre-sorted Groups: 1  Sort Method: top-N heapsort  Average Memory: 53kB  Peak Memory: 53kB
+              Buffers: shared hit=231
+              ->  Index Scan using ix_agents_owner_status on agents  (cost=0.28..535.12 rows=3000 width=553) (actual time=0.010..0.385 rows=2671 loops=1)
+                    Buffers: shared hit=231
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=53
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=53
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.004..0.004 rows=0 loops=25)
+                Buffers: shared hit=56
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=56
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=56
+Planning Time: 0.128 ms
+Execution Time: 1.430 ms
+
+=== register.sort.owner_status.desc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.205..0.205 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.010..0.116 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.061 ms
+Execution Time: 0.215 ms
+
+=== register.sort.owner_status.desc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.owner_status DESC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=2.985..3.661 rows=25 loops=1)
+  Buffers: shared hit=368
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=2.984..3.653 rows=25 loops=1)
+        Buffers: shared hit=368
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=2.845..2.851 rows=25 loops=1)
+              Sort Key: agents.owner_status DESC NULLS LAST, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 63kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.004..0.710 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.012..0.012 rows=1 loops=25)
+                Buffers: shared hit=75
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.010..0.010 rows=1 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=75
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.016..0.016 rows=0 loops=25)
+                Buffers: shared hit=67
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.015..0.015 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=67
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.010..0.011 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=67
+Planning Time: 0.108 ms
+Execution Time: 3.762 ms
+
+=== register.sort.stage.asc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.214..0.214 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.015..0.122 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.094 ms
+Execution Time: 0.230 ms
+
+=== register.sort.stage.asc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.stage ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=140.66..563.62 rows=25 width=593) (actual time=0.831..0.949 rows=25 loops=1)
+  Buffers: shared hit=355
+  ->  Result  (cost=140.66..50895.60 rows=3000 width=593) (actual time=0.830..0.947 rows=25 loops=1)
+        Buffers: shared hit=355
+        ->  Incremental Sort  (cost=140.66..1020.60 rows=3000 width=553) (actual time=0.809..0.810 rows=25 loops=1)
+              Sort Key: agents.stage, agents.agent_id
+              Presorted Key: agents.stage
+              Full-sort Groups: 1  Sort Method: top-N heapsort  Average Memory: 60kB  Peak Memory: 60kB
+              Pre-sorted Groups: 1  Sort Method: top-N heapsort  Average Memory: 55kB  Peak Memory: 55kB
+              Buffers: shared hit=230
+              ->  Index Scan using ix_agents_stage on agents  (cost=0.28..898.30 rows=3000 width=553) (actual time=0.010..0.304 rows=1511 loops=1)
+                    Buffers: shared hit=230
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=57
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=57
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=68
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=68
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=68
+Planning Time: 0.129 ms
+Execution Time: 1.002 ms
+
+=== register.sort.stage.desc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.211..0.211 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.012..0.120 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.061 ms
+Execution Time: 0.221 ms
+
+=== register.sort.stage.desc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.stage DESC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=1.012..1.133 rows=25 loops=1)
+  Buffers: shared hit=353
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=1.012..1.131 rows=25 loops=1)
+        Buffers: shared hit=353
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=0.989..0.990 rows=25 loops=1)
+              Sort Key: agents.stage DESC NULLS LAST, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 65kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.005..0.180 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=55
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=55
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=72
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=72
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=72
+Planning Time: 0.122 ms
+Execution Time: 1.178 ms
+
+=== register.sort.risk_score.asc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=1.085..1.086 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.046..0.645 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.220 ms
+Execution Time: 1.125 ms
+
+=== register.sort.risk_score.asc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.risk_score ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=0.758..0.874 rows=25 loops=1)
+  Buffers: shared hit=331
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=0.757..0.872 rows=25 loops=1)
+        Buffers: shared hit=331
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=0.726..0.727 rows=25 loops=1)
+              Sort Key: agents.risk_score, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 58kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.006..0.186 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=50
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=50
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=55
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=55
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=55
+Planning Time: 0.163 ms
+Execution Time: 0.930 ms
+
+=== register.sort.risk_score.desc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.219..0.219 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.015..0.127 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.089 ms
+Execution Time: 0.233 ms
+
+=== register.sort.risk_score.desc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.risk_score DESC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=0.737..0.881 rows=25 loops=1)
+  Buffers: shared hit=361
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=0.737..0.879 rows=25 loops=1)
+        Buffers: shared hit=361
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=0.709..0.711 rows=25 loops=1)
+              Sort Key: agents.risk_score DESC NULLS LAST, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 69kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.005..0.183 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.003..0.003 rows=1 loops=25)
+                Buffers: shared hit=73
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=1 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=73
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=62
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=62
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.003 rows=1 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=62
+Planning Time: 0.135 ms
+Execution Time: 0.927 ms
+
+=== register.sort.risk_band.asc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.241..0.241 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.018..0.139 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.098 ms
+Execution Time: 0.260 ms
+
+=== register.sort.risk_band.asc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.risk_score ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=0.825..0.951 rows=25 loops=1)
+  Buffers: shared hit=331
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=0.824..0.949 rows=25 loops=1)
+        Buffers: shared hit=331
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=0.797..0.798 rows=25 loops=1)
+              Sort Key: agents.risk_score, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 58kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.005..0.191 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=25)
+                Buffers: shared hit=50
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=50
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=55
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=55
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=55
+Planning Time: 0.146 ms
+Execution Time: 1.005 ms
+
+=== register.sort.risk_band.desc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.208..0.208 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.012..0.120 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.056 ms
+Execution Time: 0.218 ms
+
+=== register.sort.risk_band.desc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.risk_score DESC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=0.749..0.890 rows=25 loops=1)
+  Buffers: shared hit=361
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=0.749..0.889 rows=25 loops=1)
+        Buffers: shared hit=361
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=0.719..0.720 rows=25 loops=1)
+              Sort Key: agents.risk_score DESC NULLS LAST, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 69kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.005..0.185 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.003..0.003 rows=1 loops=25)
+                Buffers: shared hit=73
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=1 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=73
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                Buffers: shared hit=62
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=62
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=1 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=62
+Planning Time: 0.116 ms
+Execution Time: 0.936 ms
+
+=== register.sort.days_inactive.asc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.360..0.360 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.032..0.196 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.412 ms
+Execution Time: 0.387 ms
+
+=== register.sort.days_inactive.asc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.days_inactive ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=1.635..1.886 rows=25 loops=1)
+  Buffers: shared hit=341
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=1.634..1.883 rows=25 loops=1)
+        Buffers: shared hit=341
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=1.558..1.562 rows=25 loops=1)
+              Sort Key: agents.days_inactive, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 63kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.007..0.410 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.005..0.005 rows=1 loops=25)
+                Buffers: shared hit=58
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.004..0.004 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=58
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.007..0.007 rows=0 loops=25)
+                Buffers: shared hit=57
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.006..0.006 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=57
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.004..0.004 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=57
+Planning Time: 0.165 ms
+Execution Time: 2.035 ms
+
+=== register.sort.days_inactive.desc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.474..0.475 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.028..0.284 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.141 ms
+Execution Time: 0.505 ms
+
+=== register.sort.days_inactive.desc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.days_inactive DESC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=340.66..756.35 rows=25 width=593) (actual time=1.462..1.777 rows=25 loops=1)
+  Buffers: shared hit=336
+  ->  Result  (cost=340.66..50223.16 rows=3000 width=593) (actual time=1.461..1.773 rows=25 loops=1)
+        Buffers: shared hit=336
+        ->  Sort  (cost=340.66..348.16 rows=3000 width=553) (actual time=1.394..1.397 rows=25 loops=1)
+              Sort Key: agents.days_inactive DESC NULLS LAST, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 65kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=3000 width=553) (actual time=0.013..0.392 rows=3000 loops=1)
+                    Buffers: shared hit=226
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.005..0.005 rows=1 loops=25)
+                Buffers: shared hit=50
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.005..0.005 rows=0 loops=25)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=50
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.008..0.008 rows=0 loops=25)
+                Buffers: shared hit=60
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.007..0.007 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=60
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.005..0.006 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=60
+Planning Time: 0.292 ms
+Execution Time: 1.878 ms
+
+=== register.sort.issue_count.asc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.240..0.240 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.018..0.138 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.101 ms
+Execution Time: 0.256 ms
+
+=== register.sort.issue_count.asc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=25255.66..25671.35 rows=25 width=593) (actual time=33.422..33.808 rows=25 loops=1)
+  Buffers: shared hit=7006
+  ->  Result  (cost=25255.66..75138.16 rows=3000 width=593) (actual time=33.421..33.802 rows=25 loops=1)
+        Buffers: shared hit=7006
+        ->  Sort  (cost=25255.66..25263.16 rows=3000 width=561) (actual time=33.330..33.337 rows=25 loops=1)
+              Sort Key: ((SubPlan 1)), agents.agent_id
+              Sort Method: top-N heapsort  Memory: 65kB
+              Buffers: shared hit=6947
+              ->  Seq Scan on agents  (cost=0.00..25171.00 rows=3000 width=561) (actual time=0.023..26.818 rows=3000 loops=1)
+                    Buffers: shared hit=6947
+                    SubPlan 1
+                      ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.007..0.007 rows=1 loops=3000)
+                            Buffers: shared hit=6721
+                            ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.006..0.006 rows=0 loops=3000)
+                                  Index Cond: (agent_id = agents.agent_id)
+                                  Buffers: shared hit=6721
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.016..0.016 rows=0 loops=25)
+                Buffers: shared hit=59
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.015..0.015 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=59
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.010..0.011 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=59
+Planning Time: 0.125 ms
+Execution Time: 33.931 ms
+
+=== register.sort.issue_count.desc  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.209..0.209 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.015..0.120 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.089 ms
+Execution Time: 0.224 ms
+
+=== register.sort.issue_count.desc  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) DESC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 0}
+
+Limit  (cost=25255.66..25671.35 rows=25 width=593) (actual time=30.236..30.544 rows=25 loops=1)
+  Buffers: shared hit=7005
+  ->  Result  (cost=25255.66..75138.16 rows=3000 width=593) (actual time=30.235..30.538 rows=25 loops=1)
+        Buffers: shared hit=7005
+        ->  Sort  (cost=25255.66..25263.16 rows=3000 width=561) (actual time=30.156..30.160 rows=25 loops=1)
+              Sort Key: ((SubPlan 1)) DESC NULLS LAST, agents.agent_id
+              Sort Method: top-N heapsort  Memory: 66kB
+              Buffers: shared hit=6947
+              ->  Seq Scan on agents  (cost=0.00..25171.00 rows=3000 width=561) (actual time=0.022..25.218 rows=3000 loops=1)
+                    Buffers: shared hit=6947
+                    SubPlan 1
+                      ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.007..0.007 rows=1 loops=3000)
+                            Buffers: shared hit=6721
+                            ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.006..0.006 rows=0 loops=3000)
+                                  Index Cond: (agent_id = agents.agent_id)
+                                  Buffers: shared hit=6721
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.013..0.013 rows=0 loops=25)
+                Buffers: shared hit=58
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.012..0.012 rows=0 loops=25)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=58
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.009..0.009 rows=0 loops=25)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=58
+Planning Time: 0.133 ms
+Execution Time: 30.646 ms
+
+=== register.page.deep  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.222..0.222 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.016..0.129 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.098 ms
+Execution Time: 0.239 ms
+
+=== register.page.deep  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.agent_id ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 2475}
+
+Limit  (cost=41406.42..41824.66 rows=25 width=593) (actual time=44.886..45.337 rows=25 loops=1)
+  Buffers: shared hit=13960
+  ->  Index Scan using agents_pkey on agents  (cost=0.28..50189.54 rows=3000 width=593) (actual time=0.042..45.162 rows=2500 loops=1)
+        Buffers: shared hit=13960
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.007..0.007 rows=1 loops=2500)
+                Buffers: shared hit=5603
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.006..0.006 rows=0 loops=2500)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=5603
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.009..0.009 rows=0 loops=2500)
+                Buffers: shared hit=5923
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.008..0.008 rows=0 loops=2500)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=5923
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.006..0.006 rows=0 loops=2500)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=5923
+Planning Time: 0.165 ms
+Execution Time: 45.383 ms
+
+=== register.page.deep_by_issues  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.211..0.212 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.018..0.123 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.098 ms
+Execution Time: 0.229 ms
+
+=== register.page.deep_by_issues  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) DESC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 25, 'param_3': 2475}
+
+Limit  (cost=66497.32..66913.01 rows=25 width=593) (actual time=75.208..75.553 rows=25 loops=1)
+  Buffers: shared hit=12873
+  ->  Result  (cost=25344.26..75226.76 rows=3000 width=593) (actual time=45.202..75.360 rows=2500 loops=1)
+        Buffers: shared hit=12873
+        ->  Sort  (cost=25344.26..25351.76 rows=3000 width=561) (actual time=45.113..45.707 rows=2500 loops=1)
+              Sort Key: ((SubPlan 1)) DESC NULLS LAST, agents.agent_id
+              Sort Method: quicksort  Memory: 2910kB
+              Buffers: shared hit=6947
+              ->  Seq Scan on agents  (cost=0.00..25171.00 rows=3000 width=561) (actual time=0.023..24.373 rows=3000 loops=1)
+                    Buffers: shared hit=6947
+                    SubPlan 1
+                      ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.006..0.007 rows=1 loops=3000)
+                            Buffers: shared hit=6721
+                            ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.006..0.006 rows=0 loops=3000)
+                                  Index Cond: (agent_id = agents.agent_id)
+                                  Buffers: shared hit=6721
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.010..0.010 rows=0 loops=2500)
+                Buffers: shared hit=5926
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.009..0.009 rows=0 loops=2500)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=5926
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.008..0.008 rows=0 loops=2500)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=5926
+Planning Time: 0.127 ms
+Execution Time: 76.278 ms
+
+=== register.page_size_200  (statement 1)
+SELECT count(*) AS count_1 FROM agents
+parameters: {}
+
+Aggregate  (cost=72.78..72.79 rows=1 width=8) (actual time=0.247..0.248 rows=1 loops=1)
+  Buffers: shared hit=5
+  ->  Index Only Scan using ix_agents_environment on agents  (cost=0.28..65.28 rows=3000 width=0) (actual time=0.017..0.147 rows=3000 loops=1)
+        Heap Fetches: 0
+        Buffers: shared hit=5
+Planning Time: 0.097 ms
+Execution Time: 0.263 ms
+
+=== register.page_size_200  (statement 2)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank, (SELECT count(agent_issues.id) AS count_1 FROM agent_issues WHERE agent_issues.agent_id = agents.agent_id) AS issue_count, (SELECT decisions.decision FROM decisions WHERE decisions.agent_id = agents.agent_id ORDER BY decisions.id DESC LIMIT %(param_1)s::INTEGER) AS current_decision FROM agents ORDER BY agents.agent_id ASC NULLS LAST, agents.agent_id LIMIT %(param_2)s::INTEGER OFFSET %(param_3)s::INTEGER
+parameters: {'param_1': 1, 'param_2': 200, 'param_3': 0}
+
+Limit  (cost=0.28..3346.23 rows=200 width=593) (actual time=0.040..1.067 rows=200 loops=1)
+  Buffers: shared hit=1207
+  ->  Index Scan using agents_pkey on agents  (cost=0.28..50189.54 rows=3000 width=593) (actual time=0.039..1.058 rows=200 loops=1)
+        Buffers: shared hit=1207
+        SubPlan 1
+          ->  Aggregate  (cost=8.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1 loops=200)
+                Buffers: shared hit=451
+                ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=4) (actual time=0.002..0.002 rows=0 loops=200)
+                      Index Cond: (agent_id = agents.agent_id)
+                      Buffers: shared hit=451
+        SubPlan 2
+          ->  Limit  (cost=8.30..8.31 rows=1 width=10) (actual time=0.003..0.003 rows=0 loops=200)
+                Buffers: shared hit=559
+                ->  Sort  (cost=8.30..8.31 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=200)
+                      Sort Key: decisions.id DESC
+                      Sort Method: quicksort  Memory: 25kB
+                      Buffers: shared hit=559
+                      ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=10) (actual time=0.002..0.002 rows=0 loops=200)
+                            Index Cond: (agent_id = agents.agent_id)
+                            Buffers: shared hit=559
+Planning Time: 0.153 ms
+Execution Time: 1.103 ms
+
+=== agent.detail.most_issues  (statement 1)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank FROM agents WHERE agents.agent_id = %(pk_1)s::VARCHAR
+parameters: {'pk_1': 'AGT-0092'}
+
+Index Scan using agents_pkey on agents  (cost=0.28..8.30 rows=1 width=553) (actual time=0.035..0.037 rows=1 loops=1)
+  Index Cond: (agent_id = 'AGT-0092'::text)
+  Buffers: shared hit=3
+Planning Time: 0.197 ms
+Execution Time: 0.066 ms
+
+=== agent.detail.most_issues  (statement 2)
+SELECT agent_issues.code FROM agent_issues WHERE agent_issues.agent_id = %(agent_id_1)s::VARCHAR ORDER BY agent_issues.id
+parameters: {'agent_id_1': 'AGT-0092'}
+
+Sort  (cost=8.51..8.52 rows=3 width=24) (actual time=0.032..0.033 rows=3 loops=1)
+  Sort Key: id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=3
+  ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.49 rows=3 width=24) (actual time=0.026..0.027 rows=3 loops=1)
+        Index Cond: (agent_id = 'AGT-0092'::text)
+        Buffers: shared hit=3
+Planning Time: 0.075 ms
+Execution Time: 0.043 ms
+
+=== agent.detail.most_issues  (statement 3)
+SELECT exemptions.id, exemptions.exemption_id, exemptions.agent_id, exemptions.reason, exemptions.approved_by, exemptions.expires_on, exemptions.status FROM exemptions WHERE exemptions.agent_id = %(agent_id_1)s::VARCHAR ORDER BY exemptions.id
+parameters: {'agent_id_1': 'AGT-0092'}
+
+Sort  (cost=3.63..3.64 rows=1 width=87) (actual time=0.033..0.033 rows=0 loops=1)
+  Sort Key: id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=2
+  ->  Seq Scan on exemptions  (cost=0.00..3.62 rows=1 width=87) (actual time=0.029..0.029 rows=0 loops=1)
+        Filter: (agent_id = 'AGT-0092'::text)
+        Rows Removed by Filter: 130
+        Buffers: shared hit=2
+Planning Time: 0.070 ms
+Execution Time: 0.045 ms
+
+=== agent.detail.most_issues  (statement 4)
+SELECT employees.employee_email, employees.full_name, employees.department, employees.manager_email, employees.employment_status, employees.termination_date FROM employees WHERE employees.employee_email = %(pk_1)s::VARCHAR
+parameters: {'pk_1': 'ishaan.stonebridge@kestrelridge.example'}
+
+Seq Scan on employees  (cost=0.00..4.88 rows=1 width=108) (actual time=0.012..0.017 rows=1 loops=1)
+  Filter: (employee_email = 'ishaan.stonebridge@kestrelridge.example'::text)
+  Rows Removed by Filter: 149
+  Buffers: shared hit=3
+Planning Time: 0.036 ms
+Execution Time: 0.022 ms
+
+=== agent.detail.most_issues  (statement 5)
+SELECT decisions.id, decisions.agent_id, decisions.decision, decisions.note, decisions.reviewer, decisions.decided_at FROM decisions WHERE decisions.agent_id = %(agent_id_1)s::VARCHAR ORDER BY decisions.id DESC
+parameters: {'agent_id_1': 'AGT-0092'}
+
+Sort  (cost=8.30..8.31 rows=1 width=72) (actual time=0.012..0.012 rows=0 loops=1)
+  Sort Key: id DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=2
+  ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=72) (actual time=0.010..0.010 rows=0 loops=1)
+        Index Cond: (agent_id = 'AGT-0092'::text)
+        Buffers: shared hit=2
+Planning Time: 0.065 ms
+Execution Time: 0.018 ms
+
+=== agent.detail.with_exemption  (statement 1)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank FROM agents WHERE agents.agent_id = %(pk_1)s::VARCHAR
+parameters: {'pk_1': 'AGT-0009'}
+
+Index Scan using agents_pkey on agents  (cost=0.28..8.30 rows=1 width=553) (actual time=0.014..0.014 rows=1 loops=1)
+  Index Cond: (agent_id = 'AGT-0009'::text)
+  Buffers: shared hit=3
+Planning Time: 0.070 ms
+Execution Time: 0.024 ms
+
+=== agent.detail.with_exemption  (statement 2)
+SELECT agent_issues.code FROM agent_issues WHERE agent_issues.agent_id = %(agent_id_1)s::VARCHAR ORDER BY agent_issues.id
+parameters: {'agent_id_1': 'AGT-0009'}
+
+Sort  (cost=8.30..8.31 rows=1 width=24) (actual time=0.009..0.010 rows=0 loops=1)
+  Sort Key: id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=2
+  ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=24) (actual time=0.007..0.007 rows=0 loops=1)
+        Index Cond: (agent_id = 'AGT-0009'::text)
+        Buffers: shared hit=2
+Planning Time: 0.041 ms
+Execution Time: 0.015 ms
+
+=== agent.detail.with_exemption  (statement 3)
+SELECT exemptions.id, exemptions.exemption_id, exemptions.agent_id, exemptions.reason, exemptions.approved_by, exemptions.expires_on, exemptions.status FROM exemptions WHERE exemptions.agent_id = %(agent_id_1)s::VARCHAR ORDER BY exemptions.id
+parameters: {'agent_id_1': 'AGT-0009'}
+
+Sort  (cost=3.63..3.64 rows=1 width=87) (actual time=0.043..0.044 rows=1 loops=1)
+  Sort Key: id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=2
+  ->  Seq Scan on exemptions  (cost=0.00..3.62 rows=1 width=87) (actual time=0.020..0.035 rows=1 loops=1)
+        Filter: (agent_id = 'AGT-0009'::text)
+        Rows Removed by Filter: 129
+        Buffers: shared hit=2
+Planning Time: 0.079 ms
+Execution Time: 0.061 ms
+
+=== agent.detail.with_exemption  (statement 4)
+SELECT employees.employee_email, employees.full_name, employees.department, employees.manager_email, employees.employment_status, employees.termination_date FROM employees WHERE employees.employee_email = %(pk_1)s::VARCHAR
+parameters: {'pk_1': 'ines.quintero@kestrelridge.example'}
+
+Seq Scan on employees  (cost=0.00..4.88 rows=1 width=108) (actual time=0.018..0.031 rows=1 loops=1)
+  Filter: (employee_email = 'ines.quintero@kestrelridge.example'::text)
+  Rows Removed by Filter: 149
+  Buffers: shared hit=3
+Planning Time: 0.095 ms
+Execution Time: 0.043 ms
+
+=== agent.detail.with_exemption  (statement 5)
+SELECT decisions.id, decisions.agent_id, decisions.decision, decisions.note, decisions.reviewer, decisions.decided_at FROM decisions WHERE decisions.agent_id = %(agent_id_1)s::VARCHAR ORDER BY decisions.id DESC
+parameters: {'agent_id_1': 'AGT-0009'}
+
+Sort  (cost=8.30..8.31 rows=1 width=72) (actual time=0.023..0.024 rows=0 loops=1)
+  Sort Key: id DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=2
+  ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..8.29 rows=1 width=72) (actual time=0.019..0.019 rows=0 loops=1)
+        Index Cond: (agent_id = 'AGT-0009'::text)
+        Buffers: shared hit=2
+Planning Time: 0.090 ms
+Execution Time: 0.037 ms
+
+=== agent.detail.with_decisions  (statement 1)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank FROM agents WHERE agents.agent_id = %(pk_1)s::VARCHAR
+parameters: {'pk_1': 'AGT-0029'}
+
+Index Scan using agents_pkey on agents  (cost=0.28..8.30 rows=1 width=553) (actual time=0.017..0.017 rows=1 loops=1)
+  Index Cond: (agent_id = 'AGT-0029'::text)
+  Buffers: shared hit=3
+Planning Time: 0.078 ms
+Execution Time: 0.028 ms
+
+=== agent.detail.with_decisions  (statement 2)
+SELECT agent_issues.code FROM agent_issues WHERE agent_issues.agent_id = %(agent_id_1)s::VARCHAR ORDER BY agent_issues.id
+parameters: {'agent_id_1': 'AGT-0029'}
+
+Sort  (cost=8.30..8.31 rows=1 width=24) (actual time=0.017..0.018 rows=1 loops=1)
+  Sort Key: id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=3
+  ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=24) (actual time=0.014..0.014 rows=1 loops=1)
+        Index Cond: (agent_id = 'AGT-0029'::text)
+        Buffers: shared hit=3
+Planning Time: 0.052 ms
+Execution Time: 0.025 ms
+
+=== agent.detail.with_decisions  (statement 3)
+SELECT exemptions.id, exemptions.exemption_id, exemptions.agent_id, exemptions.reason, exemptions.approved_by, exemptions.expires_on, exemptions.status FROM exemptions WHERE exemptions.agent_id = %(agent_id_1)s::VARCHAR ORDER BY exemptions.id
+parameters: {'agent_id_1': 'AGT-0029'}
+
+Sort  (cost=3.63..3.64 rows=1 width=87) (actual time=0.016..0.017 rows=0 loops=1)
+  Sort Key: id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=2
+  ->  Seq Scan on exemptions  (cost=0.00..3.62 rows=1 width=87) (actual time=0.015..0.015 rows=0 loops=1)
+        Filter: (agent_id = 'AGT-0029'::text)
+        Rows Removed by Filter: 130
+        Buffers: shared hit=2
+Planning Time: 0.036 ms
+Execution Time: 0.023 ms
+
+=== agent.detail.with_decisions  (statement 4)
+SELECT employees.employee_email, employees.full_name, employees.department, employees.manager_email, employees.employment_status, employees.termination_date FROM employees WHERE employees.employee_email = %(pk_1)s::VARCHAR
+parameters: {'pk_1': 'kiran.dashwood@kestrelridge.example'}
+
+Seq Scan on employees  (cost=0.00..4.88 rows=1 width=108) (actual time=0.006..0.013 rows=1 loops=1)
+  Filter: (employee_email = 'kiran.dashwood@kestrelridge.example'::text)
+  Rows Removed by Filter: 149
+  Buffers: shared hit=3
+Planning Time: 0.023 ms
+Execution Time: 0.016 ms
+
+=== agent.detail.with_decisions  (statement 5)
+SELECT decisions.id, decisions.agent_id, decisions.decision, decisions.note, decisions.reviewer, decisions.decided_at FROM decisions WHERE decisions.agent_id = %(agent_id_1)s::VARCHAR ORDER BY decisions.id DESC
+parameters: {'agent_id_1': 'AGT-0029'}
+
+Sort  (cost=10.88..10.89 rows=3 width=72) (actual time=0.016..0.016 rows=3 loops=1)
+  Sort Key: id DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=5
+  ->  Index Scan using ix_decisions_agent_id on decisions  (cost=0.28..10.85 rows=3 width=72) (actual time=0.011..0.014 rows=3 loops=1)
+        Index Cond: (agent_id = 'AGT-0029'::text)
+        Buffers: shared hit=5
+Planning Time: 0.036 ms
+Execution Time: 0.021 ms
+
+=== agent.detail.plain  (statement 1)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank FROM agents WHERE agents.agent_id = %(pk_1)s::VARCHAR
+parameters: {'pk_1': 'AGT-0001'}
+
+Index Scan using agents_pkey on agents  (cost=0.28..8.30 rows=1 width=553) (actual time=0.026..0.027 rows=1 loops=1)
+  Index Cond: (agent_id = 'AGT-0001'::text)
+  Buffers: shared hit=3
+Planning Time: 0.131 ms
+Execution Time: 0.046 ms
+
+=== agent.detail.plain  (statement 2)
+SELECT agent_issues.code FROM agent_issues WHERE agent_issues.agent_id = %(agent_id_1)s::VARCHAR ORDER BY agent_issues.id
+parameters: {'agent_id_1': 'AGT-0001'}
+
+Sort  (cost=8.30..8.31 rows=1 width=24) (actual time=0.025..0.025 rows=0 loops=1)
+  Sort Key: id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=2
+  ->  Index Scan using ix_agent_issues_agent_id on agent_issues  (cost=0.28..8.29 rows=1 width=24) (actual time=0.020..0.020 rows=0 loops=1)
+        Index Cond: (agent_id = 'AGT-0001'::text)
+        Buffers: shared hit=2
+Planning Time: 0.101 ms
+Execution Time: 0.040 ms
+
+=== agent.detail.plain  (statement 3)
+SELECT exemptions.id, exemptions.exemption_id, exemptions.agent_id, exemptions.reason, exemptions.approved_by, exemptions.expires_on, exemptions.status FROM exemptions WHERE exemptions.agent_id = %(agent_id_1)s::VARCHAR ORDER BY exemptions.id
+parameters: {'agent_id_1': 'AGT-0001'}
+
+Sort  (cost=3.63..3.64 rows=1 width=87) (actual time=0.027..0.027 rows=0 loops=1)
+  Sort Key: id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=2
+  ->  Seq Scan on exemptions  (cost=0.00..3.62 rows=1 width=87) (actual time=0.023..0.023 rows=0 loops=1)
+        Filter: (agent_id = 'AGT-0001'::text)
+        Rows Removed by Filter: 130
+        Buffers: shared hit=2
+Planning Time: 0.068 ms
+Execution Time: 0.037 ms
+
+=== agent.detail.plain  (statement 4)
+SELECT employees.employee_email, employees.full_name, employees.department, employees.manager_email, employees.employment_status, employees.termination_date FROM employees WHERE employees.employee_email = %(pk_1)s::VARCHAR
+parameters: {'pk_1': 'dalia.larkspur@kestrelridge.example'}
+
+Seq Scan on employees  (cost=0.00..4.88 rows=1 width=108) (actual time=0.017..0.018 rows=1 loops=1)
+  Filter: (employee_email = 'dalia.larkspur@kestrelridge.example'::text)
+  Rows Removed by Filter: 149
+  Buffers: shared hit=3
+Planning Time: 0.052 ms
+Execution Time: 0.025 ms
+
+=== agent.detail.plain  (statement 5)
+SELECT decisions.id, decisions.agent_id, decisions.decision, decisions.note, decisions.reviewer, decisions.decided_at FROM decisions WHERE decisions.agent_id = %(agent_id_1)s::VARCHAR ORDER BY decisions.id DESC
+parameters: {'agent_id_1': 'AGT-0001'}
+
+Sort  (cost=17.78..17.86 rows=33 width=72) (actual time=0.015..0.015 rows=0 loops=1)
+  Sort Key: id DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=2
+  ->  Bitmap Heap Scan on decisions  (cost=4.53..16.95 rows=33 width=72) (actual time=0.012..0.013 rows=0 loops=1)
+        Recheck Cond: (agent_id = 'AGT-0001'::text)
+        Buffers: shared hit=2
+        ->  Bitmap Index Scan on ix_decisions_agent_id  (cost=0.00..4.52 rows=33 width=0) (actual time=0.011..0.012 rows=0 loops=1)
+              Index Cond: (agent_id = 'AGT-0001'::text)
+              Buffers: shared hit=2
+Planning Time: 0.043 ms
+Execution Time: 0.024 ms
+
+=== review_queue  (statement 1)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank FROM agents WHERE agents.in_review_queue AND NOT (EXISTS (SELECT * FROM decisions WHERE decisions.agent_id = agents.agent_id)) ORDER BY agents.queue_rank
+parameters: {}
+
+Sort  (cost=377.29..380.58 rows=1313 width=553) (actual time=2.120..2.158 rows=1326 loops=1)
+  Sort Key: agents.queue_rank
+  Sort Method: quicksort  Memory: 861kB
+  Buffers: shared hit=238
+  ->  Hash Right Anti Join  (cost=279.50..309.29 rows=1313 width=553) (actual time=1.180..1.450 rows=1326 loops=1)
+        Hash Cond: (decisions.agent_id = agents.agent_id)
+        Buffers: shared hit=238
+        ->  Seq Scan on decisions  (cost=0.00..23.13 rows=1113 width=9) (actual time=0.008..0.053 rows=1080 loops=1)
+              Buffers: shared hit=12
+        ->  Hash  (cost=256.00..256.00 rows=1880 width=553) (actual time=1.025..1.025 rows=1880 loops=1)
+              Buckets: 2048  Batches: 1  Memory Usage: 1179kB
+              Buffers: shared hit=226
+              ->  Seq Scan on agents  (cost=0.00..256.00 rows=1880 width=553) (actual time=0.007..0.658 rows=1880 loops=1)
+                    Filter: in_review_queue
+                    Rows Removed by Filter: 1120
+                    Buffers: shared hit=226
+Planning:
+  Buffers: shared hit=13
+Planning Time: 0.263 ms
+Execution Time: 2.367 ms
+
+=== export.register_csv  (statement 1)
+SELECT agents.agent_id, agents.agent_name, agents.description, agents.owner_email, agents.environment, agents.created_date, agents.last_modified_date, agents.last_used_date, agents.sensitivity_label, agents.external_sharing, agents.authentication, agents.write_actions, agents.data_sources, agents.highest_connector_tier, agents.allocated_credits, agents.exported_at, agents.owner_status, agents.is_orphaned, agents.last_activity_date, agents.days_inactive, agents.stage, agents.exemption_expires_on, agents.risk_score, agents.risk_band, agents.score_breakdown, agents.notice_recipients, agents.queue_reasons, agents.in_review_queue, agents.queue_rank FROM agents ORDER BY agents.agent_id
+parameters: {}
+
+Index Scan using agents_pkey on agents  (cost=0.28..344.54 rows=3000 width=553) (actual time=0.021..0.754 rows=3000 loops=1)
+  Buffers: shared hit=2919
+Planning Time: 0.093 ms
+Execution Time: 0.826 ms
+
+=== export.register_csv  (statement 2)
+SELECT agent_issues.agent_id, agent_issues.code FROM agent_issues ORDER BY agent_issues.id
+parameters: {}
+
+Index Scan using agent_issues_pkey on agent_issues  (cost=0.28..42.42 rows=810 width=33) (actual time=0.006..0.067 rows=810 loops=1)
+  Buffers: shared hit=11
+Planning Time: 0.038 ms
+Execution Time: 0.091 ms

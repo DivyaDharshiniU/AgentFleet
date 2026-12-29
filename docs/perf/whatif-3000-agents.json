@@ -1,0 +1,418 @@
+{
+  "schema_unchanged_after_rolled_back_experiments": true,
+  "schema_unchanged_at_end": true,
+  "experiments": [
+    {
+      "experiment": "search count, selective: AGT-0071",
+      "description": "register search count with ILIKE on four columns, with and without trigram GIN indexes",
+      "results": [
+        {
+          "size": "3,000 agents (real table)",
+          "variant": "current: ILIKE seq scan",
+          "p50_ms": 26.82,
+          "explain_exec_ms": 24.941,
+          "plan": "seq agents",
+          "same_rows_as_baseline": true,
+          "row_count": 1
+        },
+        {
+          "size": "3,000 agents (real table)",
+          "variant": "pg_trgm GIN on the four columns",
+          "p50_ms": 1.07,
+          "explain_exec_ms": 0.126,
+          "plan": "bitmap ix_trgm_agent_id,ix_trgm_agent_name,ix_trgm_description,ix_trgm_owner_email",
+          "same_rows_as_baseline": true,
+          "row_count": 1
+        },
+        {
+          "size": "30,000 agents (temp copy x10)",
+          "variant": "current: ILIKE seq scan",
+          "p50_ms": 307.61,
+          "explain_exec_ms": 303.028,
+          "plan": "seq agents_30k",
+          "same_rows_as_baseline": true,
+          "row_count": 1
+        },
+        {
+          "size": "30,000 agents (temp copy x10)",
+          "variant": "pg_trgm GIN on the four columns",
+          "p50_ms": 1.41,
+          "explain_exec_ms": 0.382,
+          "plan": "bitmap ix_trgm_agent_id,ix_trgm_agent_name,ix_trgm_description,ix_trgm_owner_email",
+          "same_rows_as_baseline": true,
+          "row_count": 1
+        }
+      ]
+    },
+    {
+      "experiment": "search count, common word: staff",
+      "description": "register search count with ILIKE on four columns, with and without trigram GIN indexes",
+      "results": [
+        {
+          "size": "3,000 agents (real table)",
+          "variant": "current: ILIKE seq scan",
+          "p50_ms": 23.11,
+          "explain_exec_ms": 22.768,
+          "plan": "seq agents",
+          "same_rows_as_baseline": true,
+          "row_count": 1
+        },
+        {
+          "size": "3,000 agents (real table)",
+          "variant": "pg_trgm GIN on the four columns",
+          "p50_ms": 23.96,
+          "explain_exec_ms": 29.541,
+          "plan": "seq agents",
+          "same_rows_as_baseline": true,
+          "row_count": 1
+        },
+        {
+          "size": "30,000 agents (temp copy x10)",
+          "variant": "current: ILIKE seq scan",
+          "p50_ms": 236.99,
+          "explain_exec_ms": 153.144,
+          "plan": "seq agents_30k",
+          "same_rows_as_baseline": true,
+          "row_count": 1
+        },
+        {
+          "size": "30,000 agents (temp copy x10)",
+          "variant": "pg_trgm GIN on the four columns",
+          "p50_ms": 285.16,
+          "explain_exec_ms": 349.617,
+          "plan": "seq agents_30k",
+          "same_rows_as_baseline": true,
+          "row_count": 1
+        }
+      ]
+    },
+    {
+      "experiment": "search count, no match: zzzzzz",
+      "description": "register search count with ILIKE on four columns, with and without trigram GIN indexes",
+      "results": [
+        {
+          "size": "3,000 agents (real table)",
+          "variant": "current: ILIKE seq scan",
+          "p50_ms": 22.58,
+          "explain_exec_ms": 21.284,
+          "plan": "seq agents",
+          "same_rows_as_baseline": true,
+          "row_count": 1
+        },
+        {
+          "size": "3,000 agents (real table)",
+          "variant": "pg_trgm GIN on the four columns",
+          "p50_ms": 0.95,
+          "explain_exec_ms": 0.133,
+          "plan": "bitmap ix_trgm_agent_id,ix_trgm_agent_name,ix_trgm_description,ix_trgm_owner_email",
+          "same_rows_as_baseline": true,
+          "row_count": 1
+        },
+        {
+          "size": "30,000 agents (temp copy x10)",
+          "variant": "current: ILIKE seq scan",
+          "p50_ms": 308.81,
+          "explain_exec_ms": 277.323,
+          "plan": "seq agents_30k",
+          "same_rows_as_baseline": true,
+          "row_count": 1
+        },
+        {
+          "size": "30,000 agents (temp copy x10)",
+          "variant": "pg_trgm GIN on the four columns",
+          "p50_ms": 0.83,
+          "explain_exec_ms": 0.019,
+          "plan": "bitmap ix_trgm_agent_id,ix_trgm_agent_name,ix_trgm_description,ix_trgm_owner_email",
+          "same_rows_as_baseline": true,
+          "row_count": 1
+        }
+      ]
+    },
+    {
+      "experiment": "register page 100, sorted by agent_id",
+      "description": "the per-row subqueries run for the rows that OFFSET throws away; page first, then look up",
+      "results": [
+        {
+          "size": "3,000 agents (real table)",
+          "variant": "current: subqueries in the select list",
+          "p50_ms": 46.36,
+          "explain_exec_ms": 39.166,
+          "plan": "index agents_pkey,ix_agent_issues_agent_id,ix_decisions_agent_id; 2 subplans",
+          "same_rows_as_baseline": true,
+          "row_count": 25
+        },
+        {
+          "size": "3,000 agents (real table)",
+          "variant": "page first, subqueries on the 25 rows kept",
+          "p50_ms": 1.87,
+          "explain_exec_ms": 0.724,
+          "plan": "index agents_pkey,ix_agent_issues_agent_id,ix_decisions_agent_id; 2 subplans",
+          "same_rows_as_baseline": true,
+          "row_count": 25
+        },
+        {
+          "size": "30,000 agents (temp copy x10)",
+          "variant": "current: subqueries in the select list",
+          "p50_ms": 48.88,
+          "explain_exec_ms": 54.331,
+          "plan": "index ix_30k_agent_id,ix_agent_issues_agent_id,ix_decisions_agent_id; 2 subplans",
+          "same_rows_as_baseline": true,
+          "row_count": 25
+        },
+        {
+          "size": "30,000 agents (temp copy x10)",
+          "variant": "page first, subqueries on the 25 rows kept",
+          "p50_ms": 2.11,
+          "explain_exec_ms": 2.589,
+          "plan": "index ix_30k_agent_id,ix_agent_issues_agent_id,ix_decisions_agent_id; 2 subplans",
+          "same_rows_as_baseline": true,
+          "row_count": 25
+        }
+      ]
+    },
+    {
+      "experiment": "register page 1, sorted by issue count (desc)",
+      "description": "sorting by a correlated subquery needs the count for every agent",
+      "results": [
+        {
+          "size": "3,000 agents (real table)",
+          "variant": "current: correlated subquery in ORDER BY",
+          "p50_ms": 27.46,
+          "explain_exec_ms": 29.509,
+          "plan": "seq agents; index ix_agent_issues_agent_id,ix_decisions_agent_id; 3 subplans",
+          "same_rows_as_baseline": true,
+          "row_count": 25
+        },
+        {
+          "size": "3,000 agents (real table)",
+          "variant": "join to a grouped count (no schema change)",
+          "p50_ms": 3.15,
+          "explain_exec_ms": 1.193,
+          "plan": "seq agent_issues,agents; index ix_decisions_agent_id; 1 subplans",
+          "same_rows_as_baseline": true,
+          "row_count": 25
+        },
+        {
+          "size": "3,000 agents (real table)",
+          "variant": "stored issue_count column + index",
+          "p50_ms": 2.76,
+          "explain_exec_ms": 3.953,
+          "plan": "seq agents; index ix_decisions_agent_id; 1 subplans",
+          "same_rows_as_baseline": true,
+          "row_count": 25
+        },
+        {
+          "size": "30,000 agents (temp copy x10)",
+          "variant": "current: correlated subquery in ORDER BY",
+          "p50_ms": 330.71,
+          "explain_exec_ms": 338.892,
+          "plan": "seq agents_30k; index ix_agent_issues_agent_id,ix_decisions_agent_id; 3 subplans",
+          "same_rows_as_baseline": true,
+          "row_count": 25
+        },
+        {
+          "size": "30,000 agents (temp copy x10)",
+          "variant": "join to a grouped count (no schema change)",
+          "p50_ms": 55.05,
+          "explain_exec_ms": 63.428,
+          "plan": "seq agent_issues,agents_30k; index ix_decisions_agent_id; 1 subplans",
+          "same_rows_as_baseline": true,
+          "row_count": 25
+        },
+        {
+          "size": "30,000 agents (temp copy x10)",
+          "variant": "stored issue_count column + index",
+          "p50_ms": 87.32,
+          "explain_exec_ms": 94.053,
+          "plan": "seq agents_30k; index ix_decisions_agent_id; 1 subplans",
+          "same_rows_as_baseline": true,
+          "row_count": 25
+        }
+      ]
+    },
+    {
+      "experiment": "detail page lookups: exemptions.agent_id and decisions (agent_id, id DESC)",
+      "description": "the two lookups the detail page makes on tables without a matching index",
+      "results": [
+        {
+          "size": "real tables",
+          "variant": "exemptions by agent_id: current",
+          "p50_ms": 0.102,
+          "explain_exec_ms": 0.022,
+          "plan": "seq exemptions",
+          "same_rows_as_baseline": true,
+          "row_count": null
+        },
+        {
+          "size": "real tables",
+          "variant": "exemptions by agent_id: with the suggested index",
+          "p50_ms": 0.102,
+          "explain_exec_ms": 0.022,
+          "plan": "seq exemptions",
+          "same_rows_as_baseline": true,
+          "row_count": null
+        },
+        {
+          "size": "real tables",
+          "variant": "latest decision by agent_id: current",
+          "p50_ms": 0.086,
+          "explain_exec_ms": 0.02,
+          "plan": "index ix_decisions_agent_id",
+          "same_rows_as_baseline": true,
+          "row_count": null
+        },
+        {
+          "size": "real tables",
+          "variant": "latest decision by agent_id: with the suggested index",
+          "p50_ms": 0.084,
+          "explain_exec_ms": 0.011,
+          "plan": "index ix_decisions_agent_id_id",
+          "same_rows_as_baseline": true,
+          "row_count": null
+        }
+      ]
+    },
+    {
+      "experiment": "summary, review queue and CSV export: ORM objects versus plain columns",
+      "description": "same data, loaded either as full ORM entities (current) or as the few columns needed",
+      "results": [
+        {
+          "variant": "summary: current endpoint (ORM entities + build_summary)",
+          "p50_ms": 48.9,
+          "same_result_as_current": null,
+          "sql_statements": null
+        },
+        {
+          "variant": "summary: just loading the Agent entities",
+          "p50_ms": 73.28,
+          "same_result_as_current": null,
+          "sql_statements": null
+        },
+        {
+          "variant": "summary: just loading the 9 columns it needs",
+          "p50_ms": 5.42,
+          "same_result_as_current": null,
+          "sql_statements": null
+        },
+        {
+          "variant": "summary: columns only + the same build_summary",
+          "p50_ms": 9.93,
+          "same_result_as_current": true,
+          "sql_statements": null
+        },
+        {
+          "variant": "summary: SQL aggregates only (5 statements; compared on the fields it computes)",
+          "p50_ms": 5.74,
+          "same_result_as_current": true,
+          "sql_statements": null
+        },
+        {
+          "variant": "review queue: current endpoint (ORM entities, unpaginated)",
+          "p50_ms": 23.29,
+          "same_result_as_current": null,
+          "sql_statements": null
+        },
+        {
+          "variant": "review queue: columns only, same response",
+          "p50_ms": 7.22,
+          "same_result_as_current": true,
+          "sql_statements": null
+        },
+        {
+          "variant": "CSV export: current endpoint (ORM entities + CSV text)",
+          "p50_ms": 131.86,
+          "same_result_as_current": null,
+          "sql_statements": null
+        },
+        {
+          "variant": "CSV export: just loading the Agent entities",
+          "p50_ms": 48.53,
+          "same_result_as_current": null,
+          "sql_statements": null
+        },
+        {
+          "variant": "CSV export: loading all columns as plain rows",
+          "p50_ms": 29.58,
+          "same_result_as_current": null,
+          "sql_statements": null
+        }
+      ]
+    },
+    {
+      "experiment": "import: how the 3,000 agent rows are written",
+      "description": "run inside a transaction that is rolled back; the engine run is not included",
+      "distinct_null_patterns_in_agent_rows": 15,
+      "results": [
+        {
+          "variant": "current: ORM bulk insert",
+          "agents_insert_ms": 669.0,
+          "sql_statements": 2061,
+          "error": null,
+          "rows_written": 3000
+        },
+        {
+          "variant": "ORM bulk insert with render_nulls=True",
+          "agents_insert_ms": 604.5,
+          "sql_statements": 1,
+          "error": null,
+          "rows_written": 3000
+        },
+        {
+          "variant": "Core insert of the Table",
+          "agents_insert_ms": 713.5,
+          "sql_statements": 1,
+          "error": null,
+          "rows_written": 3000
+        },
+        {
+          "variant": "psycopg COPY",
+          "agents_insert_ms": 192.8,
+          "sql_statements": 0,
+          "error": null,
+          "rows_written": 3000
+        },
+        {
+          "variant": "clear: DELETE FROM agent_issues, agents, employees, connectors, exemptions (current)",
+          "clear_ms": 62.9,
+          "agents_left": 0
+        },
+        {
+          "variant": "clear: TRUNCATE the same tables",
+          "clear_ms": 51.7,
+          "agents_left": 0
+        }
+      ]
+    },
+    {
+      "experiment": "table bloat after repeated imports",
+      "description": "dead rows left by delete-and-reload make scans read more pages until VACUUM",
+      "results": [
+        {
+          "state": "clean (after VACUUM)",
+          "scan_p50_ms": 2.94,
+          "pages_touched": 1362,
+          "live_rows": 3000,
+          "dead_rows": 3000,
+          "table_kB": 5448
+        },
+        {
+          "state": "after 3 more imports, before any VACUUM",
+          "scan_p50_ms": 4.27,
+          "pages_touched": 1748,
+          "live_rows": 3000,
+          "dead_rows": 12000,
+          "table_kB": 6992
+        },
+        {
+          "state": "after VACUUM",
+          "scan_p50_ms": 3.09,
+          "pages_touched": 1748,
+          "live_rows": 3000,
+          "dead_rows": 0,
+          "table_kB": 6992
+        }
+      ]
+    }
+  ],
+  "agents": 3000
+}
