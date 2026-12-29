@@ -1,0 +1,243 @@
+{
+  "agents": 3000,
+  "import": {
+    "copies": 10,
+    "csv_bytes": {
+      "agents": 689750,
+      "exemptions": 11063,
+      "employees": 16484,
+      "connectors": 462
+    },
+    "import_ms": {
+      "n": 3,
+      "p50_ms": 1078.15,
+      "p95_ms": 1179.45,
+      "min_ms": 1011.62,
+      "max_ms": 1190.71,
+      "mean_ms": 1093.49
+    },
+    "sql_statements_per_import": 2110,
+    "db_ms_per_import": 726.1,
+    "result": {
+      "rows_in_file": 3110,
+      "duplicate_rows_removed": 110,
+      "agents_in_register": 3000,
+      "employees_loaded": 150,
+      "connectors_loaded": 17,
+      "exemption_rows": 130
+    }
+  },
+  "decisions": {
+    "decision_rows": 1080,
+    "agents_with_a_decision": 904,
+    "agents": 3000
+  },
+  "state_right_after_imports_before_vacuum": {
+    "agent_issues": {
+      "live": 810,
+      "dead": 1701,
+      "table_bytes": 163840
+    },
+    "agents": {
+      "live": 3000,
+      "dead": 6300,
+      "table_bytes": 5718016
+    },
+    "alembic_version": {
+      "live": 1,
+      "dead": 0,
+      "table_bytes": 8192
+    },
+    "connectors": {
+      "live": 17,
+      "dead": 51,
+      "table_bytes": 8192
+    },
+    "decisions": {
+      "live": 180,
+      "dead": 33,
+      "table_bytes": 106496
+    },
+    "employees": {
+      "live": 150,
+      "dead": 450,
+      "table_bytes": 90112
+    },
+    "exemptions": {
+      "live": 130,
+      "dead": 273,
+      "table_bytes": 57344
+    },
+    "import_runs": {
+      "live": 22,
+      "dead": 0,
+      "table_bytes": 16384
+    }
+  },
+  "sizes": {
+    "tables": [
+      {
+        "name": "agent_issues",
+        "est_rows": 810,
+        "table_bytes": 57344,
+        "index_bytes": 98304,
+        "total_bytes": 163840,
+        "rows": 810
+      },
+      {
+        "name": "agents",
+        "est_rows": 3000,
+        "table_bytes": 1851392,
+        "index_bytes": 352256,
+        "total_bytes": 2211840,
+        "rows": 3000
+      },
+      {
+        "name": "alembic_version",
+        "est_rows": 1,
+        "table_bytes": 8192,
+        "index_bytes": 16384,
+        "total_bytes": 24576,
+        "rows": 1
+      },
+      {
+        "name": "connectors",
+        "est_rows": 17,
+        "table_bytes": 8192,
+        "index_bytes": 16384,
+        "total_bytes": 32768,
+        "rows": 17
+      },
+      {
+        "name": "decisions",
+        "est_rows": 1080,
+        "table_bytes": 98304,
+        "index_bytes": 98304,
+        "total_bytes": 229376,
+        "rows": 1080
+      },
+      {
+        "name": "employees",
+        "est_rows": 150,
+        "table_bytes": 24576,
+        "index_bytes": 32768,
+        "total_bytes": 65536,
+        "rows": 150
+      },
+      {
+        "name": "exemptions",
+        "est_rows": 130,
+        "table_bytes": 16384,
+        "index_bytes": 16384,
+        "total_bytes": 40960,
+        "rows": 130
+      },
+      {
+        "name": "import_runs",
+        "est_rows": 22,
+        "table_bytes": 16384,
+        "index_bytes": 16384,
+        "total_bytes": 40960,
+        "rows": 22
+      }
+    ],
+    "indexes": [
+      {
+        "table": "agent_issues",
+        "index": "agent_issues_pkey",
+        "idx_scan": 33,
+        "bytes": 40960
+      },
+      {
+        "table": "agent_issues",
+        "index": "ix_agent_issues_agent_id",
+        "idx_scan": 2812689,
+        "bytes": 40960
+      },
+      {
+        "table": "agent_issues",
+        "index": "ix_agent_issues_code",
+        "idx_scan": 0,
+        "bytes": 16384
+      },
+      {
+        "table": "agents",
+        "index": "agents_pkey",
+        "idx_scan": 17004,
+        "bytes": 114688
+      },
+      {
+        "table": "agents",
+        "index": "ix_agents_environment",
+        "idx_scan": 1038,
+        "bytes": 40960
+      },
+      {
+        "table": "agents",
+        "index": "ix_agents_owner_status",
+        "idx_scan": 2519,
+        "bytes": 40960
+      },
+      {
+        "table": "agents",
+        "index": "ix_agents_queue",
+        "idx_scan": 17,
+        "bytes": 73728
+      },
+      {
+        "table": "agents",
+        "index": "ix_agents_risk_band",
+        "idx_scan": 405,
+        "bytes": 40960
+      },
+      {
+        "table": "agents",
+        "index": "ix_agents_stage",
+        "idx_scan": 756,
+        "bytes": 40960
+      },
+      {
+        "table": "alembic_version",
+        "index": "alembic_version_pkc",
+        "idx_scan": 0,
+        "bytes": 16384
+      },
+      {
+        "table": "connectors",
+        "index": "connectors_pkey",
+        "idx_scan": 0,
+        "bytes": 16384
+      },
+      {
+        "table": "decisions",
+        "index": "decisions_pkey",
+        "idx_scan": 0,
+        "bytes": 49152
+      },
+      {
+        "table": "decisions",
+        "index": "ix_decisions_agent_id",
+        "idx_scan": 942577,
+        "bytes": 49152
+      },
+      {
+        "table": "employees",
+        "index": "employees_pkey",
+        "idx_scan": 548,
+        "bytes": 32768
+      },
+      {
+        "table": "exemptions",
+        "index": "exemptions_pkey",
+        "idx_scan": 0,
+        "bytes": 16384
+      },
+      {
+        "table": "import_runs",
+        "index": "import_runs_pkey",
+        "idx_scan": 138,
+        "bytes": 16384
+      }
+    ]
+  }
+}

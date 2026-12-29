@@ -1,0 +1,1880 @@
+{
+  "agents": 3000,
+  "plans": [
+    {
+      "scenario": "summary",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "import_runs_pkey on import_runs"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.021,
+      "planning_ms": 0.074,
+      "shared_hit": 2,
+      "shared_read": 0
+    },
+    {
+      "scenario": "summary",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.365,
+      "planning_ms": 0.184,
+      "shared_hit": 226,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.default",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.258,
+      "planning_ms": 0.095,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.default",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents",
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 0.188,
+      "planning_ms": 0.137,
+      "shared_hit": 140,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.filter.stage",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_stage on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.071,
+      "planning_ms": 0.06,
+      "shared_hit": 3,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.filter.stage",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents",
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 100,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 0.221,
+      "planning_ms": 0.115,
+      "shared_hit": 253,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.filter.band",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_risk_band on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.086,
+      "planning_ms": 0.058,
+      "shared_hit": 3,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.filter.band",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents",
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 82,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 0.365,
+      "planning_ms": 0.231,
+      "shared_hit": 241,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.filter.owner_status",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_owner_status on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.044,
+      "planning_ms": 0.068,
+      "shared_hit": 3,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.filter.owner_status",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents",
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 408,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 0.284,
+      "planning_ms": 0.119,
+      "shared_hit": 563,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.filter.environment",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.15,
+      "planning_ms": 0.058,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.filter.environment",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents",
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 13,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 0.179,
+      "planning_ms": 0.111,
+      "shared_hit": 154,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.filter.combined",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [],
+      "bitmap_index_scans": [
+        "ix_agents_owner_status",
+        "ix_agents_stage",
+        "ix_agents_risk_band"
+      ],
+      "rows_removed_by_filter": 10,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.14,
+      "planning_ms": 0.114,
+      "shared_hit": 22,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.filter.combined",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [
+        "ix_agents_owner_status",
+        "ix_agents_stage",
+        "ix_agents_risk_band"
+      ],
+      "rows_removed_by_filter": 10,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 35
+        },
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 0.207,
+      "planning_ms": 0.176,
+      "shared_hit": 76,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.search.id",
+      "statement_no": 1,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 2999,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 23.372,
+      "planning_ms": 0.396,
+      "shared_hit": 226,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.search.id",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 2999,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 26
+        },
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 23.3,
+      "planning_ms": 0.473,
+      "shared_hit": 234,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.search.email",
+      "statement_no": 1,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 2910,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 6.497,
+      "planning_ms": 0.347,
+      "shared_hit": 226,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.search.email",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents",
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 818,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 2.255,
+      "planning_ms": 0.419,
+      "shared_hit": 935,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.search.common_word",
+      "statement_no": 1,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 350,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 21.751,
+      "planning_ms": 0.316,
+      "shared_hit": 226,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.search.common_word",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents",
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 2,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 0.262,
+      "planning_ms": 0.45,
+      "shared_hit": 141,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.search.no_match",
+      "statement_no": 1,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 3000,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 6.35,
+      "planning_ms": 0.343,
+      "shared_hit": 226,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.search.no_match",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 3000,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 9.967,
+      "planning_ms": 0.426,
+      "shared_hit": 226,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.agent_id.asc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.221,
+      "planning_ms": 0.064,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.agent_id.asc",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents",
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 0.185,
+      "planning_ms": 0.113,
+      "shared_hit": 140,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.agent_id.desc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.823,
+      "planning_ms": 0.142,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.agent_id.desc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 2.533,
+      "planning_ms": 0.148,
+      "shared_hit": 343,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.agent_name.asc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.223,
+      "planning_ms": 0.065,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.agent_name.asc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 1.241,
+      "planning_ms": 0.122,
+      "shared_hit": 348,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.agent_name.desc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.367,
+      "planning_ms": 0.132,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.agent_name.desc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 3.409,
+      "planning_ms": 0.228,
+      "shared_hit": 335,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.owner_email.asc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.439,
+      "planning_ms": 0.092,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.owner_email.asc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 3.168,
+      "planning_ms": 0.269,
+      "shared_hit": 344,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.owner_email.desc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.347,
+      "planning_ms": 0.161,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.owner_email.desc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 1.979,
+      "planning_ms": 0.179,
+      "shared_hit": 344,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.environment.asc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.476,
+      "planning_ms": 0.123,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.environment.asc",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents",
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 0.954,
+      "planning_ms": 0.207,
+      "shared_hit": 351,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.environment.desc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.28,
+      "planning_ms": 0.097,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.environment.desc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 0.951,
+      "planning_ms": 0.143,
+      "shared_hit": 359,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.owner_status.asc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.228,
+      "planning_ms": 0.091,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.owner_status.asc",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_owner_status on agents",
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 1.43,
+      "planning_ms": 0.128,
+      "shared_hit": 340,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.owner_status.desc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.215,
+      "planning_ms": 0.061,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.owner_status.desc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 3.762,
+      "planning_ms": 0.108,
+      "shared_hit": 368,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.stage.asc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.23,
+      "planning_ms": 0.094,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.stage.asc",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_stage on agents",
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 1.002,
+      "planning_ms": 0.129,
+      "shared_hit": 355,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.stage.desc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.221,
+      "planning_ms": 0.061,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.stage.desc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 1.178,
+      "planning_ms": 0.122,
+      "shared_hit": 353,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.risk_score.asc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 1.125,
+      "planning_ms": 0.22,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.risk_score.asc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 0.93,
+      "planning_ms": 0.163,
+      "shared_hit": 331,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.risk_score.desc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.233,
+      "planning_ms": 0.089,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.risk_score.desc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 0.927,
+      "planning_ms": 0.135,
+      "shared_hit": 361,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.risk_band.asc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.26,
+      "planning_ms": 0.098,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.risk_band.asc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 1.005,
+      "planning_ms": 0.146,
+      "shared_hit": 331,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.risk_band.desc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.218,
+      "planning_ms": 0.056,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.risk_band.desc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 0.936,
+      "planning_ms": 0.116,
+      "shared_hit": 361,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.days_inactive.asc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.387,
+      "planning_ms": 0.412,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.days_inactive.asc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 2.035,
+      "planning_ms": 0.165,
+      "shared_hit": 341,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.days_inactive.desc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.505,
+      "planning_ms": 0.141,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.days_inactive.desc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 1.878,
+      "planning_ms": 0.292,
+      "shared_hit": 336,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.issue_count.asc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.256,
+      "planning_ms": 0.101,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.issue_count.asc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 3,
+      "execution_ms": 33.931,
+      "planning_ms": 0.125,
+      "shared_hit": 7006,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.issue_count.desc",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.224,
+      "planning_ms": 0.089,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.sort.issue_count.desc",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 3,
+      "execution_ms": 30.646,
+      "planning_ms": 0.133,
+      "shared_hit": 7005,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.page.deep",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.239,
+      "planning_ms": 0.098,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.page.deep",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents",
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 45.383,
+      "planning_ms": 0.165,
+      "shared_hit": 13960,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.page.deep_by_issues",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.229,
+      "planning_ms": 0.098,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.page.deep_by_issues",
+      "statement_no": 2,
+      "seq_scans": [
+        "agents"
+      ],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 2910
+        },
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 3,
+      "execution_ms": 76.278,
+      "planning_ms": 0.127,
+      "shared_hit": 12873,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.page_size_200",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agents_environment on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.263,
+      "planning_ms": 0.097,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "register.page_size_200",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents",
+        "ix_agent_issues_agent_id on agent_issues",
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 2,
+      "execution_ms": 1.103,
+      "planning_ms": 0.153,
+      "shared_hit": 1207,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.most_issues",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.066,
+      "planning_ms": 0.197,
+      "shared_hit": 3,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.most_issues",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.043,
+      "planning_ms": 0.075,
+      "shared_hit": 3,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.most_issues",
+      "statement_no": 3,
+      "seq_scans": [
+        "exemptions"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 130,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.045,
+      "planning_ms": 0.07,
+      "shared_hit": 2,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.most_issues",
+      "statement_no": 4,
+      "seq_scans": [
+        "employees"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 149,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.022,
+      "planning_ms": 0.036,
+      "shared_hit": 3,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.most_issues",
+      "statement_no": 5,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.018,
+      "planning_ms": 0.065,
+      "shared_hit": 2,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.with_exemption",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.024,
+      "planning_ms": 0.07,
+      "shared_hit": 3,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.with_exemption",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.015,
+      "planning_ms": 0.041,
+      "shared_hit": 2,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.with_exemption",
+      "statement_no": 3,
+      "seq_scans": [
+        "exemptions"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 129,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.061,
+      "planning_ms": 0.079,
+      "shared_hit": 2,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.with_exemption",
+      "statement_no": 4,
+      "seq_scans": [
+        "employees"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 149,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.043,
+      "planning_ms": 0.095,
+      "shared_hit": 3,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.with_exemption",
+      "statement_no": 5,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.037,
+      "planning_ms": 0.09,
+      "shared_hit": 2,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.with_decisions",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.028,
+      "planning_ms": 0.078,
+      "shared_hit": 3,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.with_decisions",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.025,
+      "planning_ms": 0.052,
+      "shared_hit": 3,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.with_decisions",
+      "statement_no": 3,
+      "seq_scans": [
+        "exemptions"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 130,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.023,
+      "planning_ms": 0.036,
+      "shared_hit": 2,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.with_decisions",
+      "statement_no": 4,
+      "seq_scans": [
+        "employees"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 149,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.016,
+      "planning_ms": 0.023,
+      "shared_hit": 3,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.with_decisions",
+      "statement_no": 5,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_decisions_agent_id on decisions"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.021,
+      "planning_ms": 0.036,
+      "shared_hit": 5,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.plain",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.046,
+      "planning_ms": 0.131,
+      "shared_hit": 3,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.plain",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "ix_agent_issues_agent_id on agent_issues"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.04,
+      "planning_ms": 0.101,
+      "shared_hit": 2,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.plain",
+      "statement_no": 3,
+      "seq_scans": [
+        "exemptions"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 130,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.037,
+      "planning_ms": 0.068,
+      "shared_hit": 2,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.plain",
+      "statement_no": 4,
+      "seq_scans": [
+        "employees"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 149,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.025,
+      "planning_ms": 0.052,
+      "shared_hit": 3,
+      "shared_read": 0
+    },
+    {
+      "scenario": "agent.detail.plain",
+      "statement_no": 5,
+      "seq_scans": [],
+      "index_scans": [],
+      "bitmap_index_scans": [
+        "ix_decisions_agent_id"
+      ],
+      "rows_removed_by_filter": 0,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 25
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.024,
+      "planning_ms": 0.043,
+      "shared_hit": 2,
+      "shared_read": 0
+    },
+    {
+      "scenario": "review_queue",
+      "statement_no": 1,
+      "seq_scans": [
+        "decisions",
+        "agents"
+      ],
+      "index_scans": [],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 1120,
+      "sorts": [
+        {
+          "method": "quicksort",
+          "kb": 861
+        }
+      ],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 2.367,
+      "planning_ms": 0.263,
+      "shared_hit": 238,
+      "shared_read": 0
+    },
+    {
+      "scenario": "export.register_csv",
+      "statement_no": 1,
+      "seq_scans": [],
+      "index_scans": [
+        "agents_pkey on agents"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.826,
+      "planning_ms": 0.093,
+      "shared_hit": 2919,
+      "shared_read": 0
+    },
+    {
+      "scenario": "export.register_csv",
+      "statement_no": 2,
+      "seq_scans": [],
+      "index_scans": [
+        "agent_issues_pkey on agent_issues"
+      ],
+      "bitmap_index_scans": [],
+      "rows_removed_by_filter": 0,
+      "sorts": [],
+      "disk_sort": false,
+      "subplans": 0,
+      "execution_ms": 0.091,
+      "planning_ms": 0.038,
+      "shared_hit": 11,
+      "shared_read": 0
+    }
+  ]
+}
